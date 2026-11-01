@@ -295,6 +295,11 @@
     border-color: rgba(224,168,58,0.5);
   }
   .next-session.hold .ns-weight { color: var(--warn); }
+  .next-session.adjust {
+    background: linear-gradient(135deg, rgba(79,140,255,0.15), rgba(79,140,255,0.04));
+    border-color: var(--accent);
+  }
+  .next-session.adjust .ns-weight { color: var(--accent); }
 
   .next-weight-pill {
     display: inline-block;
@@ -310,6 +315,7 @@
   }
   .next-weight-pill.up { background: rgba(58,166,117,0.2); color: var(--accent-2); }
   .next-weight-pill.hold { background: rgba(224,168,58,0.18); color: var(--warn); }
+  .next-weight-pill.adjust { background: rgba(79,140,255,0.18); color: var(--accent); }
   .next-weight-pill.hidden { display: none; }
 
   .summary-card {
@@ -358,6 +364,7 @@
   }
   .summary-row.up .sr-weight { color: var(--accent-2); }
   .summary-row.hold .sr-weight { color: var(--warn); }
+  .summary-row.adjust .sr-weight { color: var(--accent); }
   .summary-row .sr-weight small {
     display: block;
     font-size: 9px;
@@ -525,9 +532,9 @@
 
 <div class="toolbar">
   <label>Estrategia:
-    <select id="strategy" title="Dónde apuntar dentro del rango de reps al calcular el peso">
-      <option value="low" selected>Agresiva (rango bajo)</option>
-      <option value="mid">Balanceada (medio)</option>
+    <select id="strategy" title="Sólo se aplica al recalibrar: a qué punto del rango de reps apuntar cuando una serie se sale del objetivo">
+      <option value="low">Agresiva (rango bajo)</option>
+      <option value="mid" selected>Balanceada (medio)</option>
       <option value="high">Conservadora (rango alto)</option>
     </select>
   </label>
@@ -547,20 +554,27 @@
 <div class="info-box">
   <details open>
     <summary>Cómo funciona</summary>
-    <p><b>Introduce peso, repeticiones y RIR</b> tras cada serie. La celda azul te sugiere el peso de la <b>siguiente serie</b> ajustado a lo que acabas de hacer, sin sumar un delta fijo.</p>
-    <p><b>Fórmula:</b> estima tu 1RM con Epley usando reps + RIR como reps hasta el fallo:
+    <p><b>Introduce peso, repeticiones y RIR</b> tras cada serie. La celda azul te dice con qué peso hacer la <b>siguiente serie</b>.</p>
+
+    <p><b>Regla principal — si la serie cae dentro del objetivo, se mantiene el peso.</b> El cálculo compara tus <i>reps hasta el fallo</i> (reps + RIR) con la ventana del ejercicio. Si estás dentro, no toca nada: la fatiga ya hará que bajen las reps serie a serie, y subir peso cada vez te sacaría del rango. Sólo recalibra si te sales.</p>
+
+    <p><b>Ventana objetivo:</b> para un 4-6 reps @ RIR 2 son de <b>6 a 8</b> reps hasta el fallo. Una serie de 6 reps @ RIR 2 = 8 → dentro. Una de 6 @ RIR 3 = 9 → te sobró, sube. Una de 3 @ RIR 1 = 4 → te pasaste, baja.</p>
+
+    <p><b>Al recalibrar</b> estima tu 1RM con Epley y despeja el peso del objetivo:
       <br><code>e1RM = peso × (1 + (reps + RIR) / 30)</code>
-      <br>Y el peso de la próxima serie para caer en el objetivo:
       <br><code>peso = e1RM / (1 + (reps_objetivo + RIR_objetivo) / 30)</code>
-      <br>Se redondea al <b>incremento del propio ejercicio</b> (por defecto 2,5 kg en compuestos, 1,25 kg en aislados, 5 kg en sentadilla hack / prensa). Puedes cambiar ese incremento por ejercicio en el modo edición.</p>
-    <p><b>Estrategia</b> — qué punto del rango de reps se usa como objetivo:</p>
+      <br>Se redondea al <b>incremento del propio ejercicio</b> (2,5 kg compuestos, 1,25 kg aislados, 5 kg sentadilla hack / prensa), editable por ejercicio en el modo edición.</p>
+
+    <p><b>Estrategia</b> — sólo entra en juego al recalibrar, para decidir a qué punto del rango apuntar: <b>Agresiva</b> al mínimo de reps (más peso), <b>Balanceada</b> al centro, <b>Conservadora</b> al máximo (menos peso).</p>
+
+    <p><b>Próxima sesión</b> — la tarjeta grande parte de tu <b>peso de trabajo</b> (el más repetido entre tus series, no el más pesado ni el mejor e1RM) y da uno de tres veredictos:</p>
     <ul style="margin:6px 0 12px 20px;padding:0;color:var(--muted)">
-      <li><b>Agresiva (rango bajo)</b> — apunta al mínimo de reps → peso más alto, forzando la progresión. Recomendada.</li>
-      <li><b>Balanceada (medio)</b> — apunta al centro del rango.</li>
-      <li><b>Conservadora (rango alto)</b> — apunta al máximo de reps → peso más bajo, más margen.</li>
+      <li>🔺 <b>Subir</b> — hiciste el tope de reps en todas las series al RIR objetivo. Peso de trabajo + 1 escalón, y vuelves al rango bajo.</li>
+      <li>⏸ <b>Mantener</b> — estás dentro del rango pero sin completar el tope. Repites el mismo peso buscando más reps.</li>
+      <li>🎯 <b>Ajustar</b> — la mayoría de series se salieron del rango. Recalibra con tu e1RM <b>mediano</b> (no el máximo, que se dispara con una serie suelta).</li>
     </ul>
-    <p><b>Ejemplo con Agresiva:</b> plan 6-8 reps @ RIR 2, haces 40 kg × 8 @ RIR 4 → e1RM = 56 kg → objetivo 6 reps @ RIR 2 → 56 / (1+8/30) = 44,2 kg → <b>redondeo a 45 kg</b> (+5 kg).</p>
-    <p><b>Fatiga:</b> no se aplica ningún descuento artificial. La cuenta se rehace tras cada serie partiendo del e1RM de la <b>última serie hecha</b>, así que si vas cayendo de reps o RIR, el peso propuesto ya se ajusta solo con tus datos reales.</p>
+
+    <p><b>Fatiga:</b> no se aplica ningún descuento artificial ni hay nada que estimar a ojo. Cada sugerencia parte de la serie que acabas de hacer, así que la caída real ya queda reflejada en tus propios datos.</p>
     <p><b>Doble progresión (tarjeta grande bajo cada ejercicio):</b> cuando <b>todas las series</b> lleguen al extremo alto del rango con el RIR objetivo, la tarjeta verde te dice el nuevo peso para la próxima sesión. Si no llegas, se queda ámbar y mantienes peso.</p>
     <p><b>Plegar ejercicios:</b> pulsa la cabecera de cualquier ejercicio para desplegar o plegar su tabla de series. Plegado sigues viendo el contador de series registradas (<b>2/4</b>) y el peso sugerido para la próxima sesión, así localizas rápido dónde vas. Los botones <b>⤢ Expandir</b> / <b>⤡ Colapsar</b> afectan a todos los de la sesión activa. El estado se recuerda entre visitas.</p>
     <p><b>Editar la rutina:</b> pulsa <b>✏️ Editar rutina</b> para renombrar ejercicios y sesiones, cambiar series/reps/RIR/descanso/incremento, añadir o eliminar ejercicios (➕ y 🗑) y reordenarlos (🔼🔽). Usa <b>➕ Añadir sesión</b> en las pestañas para crear una nueva. Los cambios se guardan al momento.</p>
@@ -907,6 +921,46 @@ function getTargetReps(ex, strategy) {
   return (ex.repsMin + ex.repsMax) / 2;
 }
 function getTargetRIR(ex) { return (ex.rirMin + ex.rirMax) / 2; }
+function rirRangeLabel(ex) {
+  return ex.rirMin === ex.rirMax ? `${ex.rirMin}` : `${ex.rirMin}-${ex.rirMax}`;
+}
+
+// Clasifica una serie comparando reps-hasta-el-fallo (reps + RIR) con la
+// ventana objetivo del ejercicio. Media rep de tolerancia para no oscilar.
+//   "easy" → te sobró de más, el peso se queda corto
+//   "hard" → no llegaste, el peso se te va
+//   "on"   → dentro de la ventana
+function classifySet(ex, r, rir) {
+  const rtf = r + rir;
+  const lo = ex.repsMin + ex.rirMin;
+  const hi = ex.repsMax + ex.rirMax;
+  if (rtf > hi + 0.5) return "easy";
+  if (rtf < lo - 0.5) return "hard";
+  return "on";
+}
+
+// Peso de trabajo: el más repetido entre las series registradas.
+// Empate → el más pesado. Resiste tanto la serie floja de entrada
+// como la serie suelta más pesada del final.
+function workingWeight(ex, setStates) {
+  const counts = new Map();
+  for (let i = 0; i < ex.sets; i++) {
+    const w = num(setStates[i]?.w);
+    if (w !== null) counts.set(w, (counts.get(w) || 0) + 1);
+  }
+  let best = null, bestCount = 0;
+  counts.forEach((c, w) => {
+    if (c > bestCount || (c === bestCount && w > best)) { best = w; bestCount = c; }
+  });
+  return best;
+}
+
+function medianOf(arr) {
+  if (!arr.length) return 0;
+  const s = [...arr].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
 
 function computeExercise(sid, exId) {
   const ex = getExercise(sid, exId);
@@ -922,6 +976,7 @@ function computeExercise(sid, exId) {
 
   const setStates = state[sid]?.[exId] || {};
   let allTop = true, anyFilled = false, filledCount = 0;
+  const e1rms = [], classes = [];
 
   for (let i = 0; i < ex.sets; i++) {
     const cur = setStates[i] || {};
@@ -933,25 +988,33 @@ function computeExercise(sid, exId) {
       anyFilled = true;
       filledCount++;
       const est = e1rm(w, r, rir);
+      const cls = classifySet(ex, r, rir);
+      e1rms.push(est);
+      classes.push(cls);
       e1.innerHTML = `<span class="hint">e1RM</span>${est.toFixed(1)} kg`;
       e1.classList.remove("empty");
 
       if (i + 1 < ex.sets) {
-        const raw = weightForTarget(est, targetReps, targetRIR);
-        const rounded = roundTo(raw, useInc);
+        // Si la serie cayó dentro de la ventana objetivo, mantenemos el peso:
+        // la fatiga ya hará bajar las reps. Sólo recalibramos si se salió.
+        let rounded, note;
+        if (cls === "on") {
+          rounded = w;
+          note = `mantén peso · <b>${ex.repsMin}-${ex.repsMax}</b> reps @ RIR <b>${rirRangeLabel(ex)}</b>`;
+        } else {
+          rounded = roundTo(weightForTarget(est, targetReps, targetRIR), useInc);
+          note = `recalibrado a <b>${targetRepsLabel}</b> reps @ RIR <b>${targetRIRLabel}</b>`;
+        }
         const delta = rounded - w;
         const deltaSign = delta > 0 ? "+" : (delta < 0 ? "" : "±");
-        let statusClass = "ok", statusLabel = "OK";
-        if (rir > ex.rirMax) { statusClass = "warn"; statusLabel = "suave"; }
-        else if (rir < ex.rirMin) { statusClass = "low"; statusLabel = "duro"; }
-        else if (r < ex.repsMin) { statusClass = "low"; statusLabel = "bajo reps"; }
-        else if (r > ex.repsMax) { statusClass = "warn"; statusLabel = "sobre reps"; }
+        const statusClass = cls === "on" ? "ok" : (cls === "easy" ? "warn" : "low");
+        const statusLabel = cls === "on" ? "en objetivo" : (cls === "easy" ? "suave" : "duro");
         const nextEl = document.getElementById(`sg-${sid}-${exId}-${i+1}`);
         if (nextEl) {
           nextEl.innerHTML = `
             <span class="hint"><span class="status-dot ${statusClass}"></span>Próxima serie · ${statusLabel}</span>
             <div class="sg-weight">${rounded.toFixed(2)} kg <span class="sg-delta">${deltaSign}${delta.toFixed(2)}</span></div>
-            <div class="sg-target">objetivo <b>${targetRepsLabel}</b> reps @ RIR <b>${targetRIRLabel}</b></div>
+            <div class="sg-target">${note}</div>
           `;
           nextEl.classList.remove("empty");
         }
@@ -984,33 +1047,35 @@ function computeExercise(sid, exId) {
     if (pill) { pill.className = "next-weight-pill hidden"; pill.textContent = ""; }
     delete nextSessionMap[sid][exId];
   } else {
-    let lastW = null;
-    for (let i = ex.sets - 1; i >= 0; i--) {
-      if (setStates[i] && num(setStates[i].w) !== null) { lastW = num(setStates[i].w); break; }
-    }
+    const working = workingWeight(ex, setStates);
+    const onCount = classes.filter(c => c === "on").length;
+    const mostlyOn = classes.length > 0 && onCount * 2 >= classes.length;
+
     let mode, weight, tRepsLabel, reason;
-    if (allTop && lastW !== null) {
+    if (allTop && working !== null) {
+      // Doble progresión completada: subes un escalón desde el peso de trabajo
       mode = "up";
-      weight = roundTo(lastW + useInc, useInc);
+      weight = roundTo(working + useInc, useInc);
       tRepsLabel = `${ex.repsMin}-${ex.repsMin+1}`;
-      reason = "Subes peso — completaste el tope del rango en todas las series. Vuelve al rango bajo.";
-    } else if (lastW !== null) {
+      reason = `Hiciste ${ex.repsMax} reps en las ${ex.sets} series al RIR objetivo. Sube un escalón y vuelve al rango bajo.`;
+    } else if (mostlyOn && working !== null) {
+      // Dentro del rango pero sin completar el tope: consolidar el mismo peso
       mode = "hold";
-      let bestE1 = 0;
-      for (let i = 0; i < ex.sets; i++) {
-        const c = setStates[i] || {};
-        if (num(c.w) !== null && num(c.r) !== null && num(c.rir) !== null) {
-          const est = e1rm(c.w, c.r, c.rir);
-          if (est > bestE1) bestE1 = est;
-        }
-      }
-      const rec = bestE1 > 0 ? weightForTarget(bestE1, targetReps, targetRIR) : lastW;
-      weight = roundTo(rec, useInc);
+      weight = working;
       tRepsLabel = `${ex.repsMax}`;
-      reason = `Mantén peso — apunta a ${ex.repsMax} reps en todas las series para progresar al siguiente peso.`;
+      reason = `Estás dentro del rango. Repite ${working.toFixed(2)} kg y busca ${ex.repsMax} reps en las ${ex.sets} series antes de subir.`;
+    } else if (e1rms.length) {
+      // Series mayoritariamente fuera de rango: recalibrar con el e1RM mediano
+      mode = "adjust";
+      weight = roundTo(weightForTarget(medianOf(e1rms), targetReps, targetRIR), useInc);
+      tRepsLabel = `${ex.repsMin}-${ex.repsMax}`;
+      const tooLight = classes.filter(c => c === "easy").length >= classes.filter(c => c === "hard").length;
+      reason = tooLight
+        ? "Las series salieron por encima del rango: el peso se queda corto. Recalibrado con tu e1RM mediano."
+        : "No llegaste al rango de reps: el peso se va de largo. Recalibrado con tu e1RM mediano.";
     }
     if (mode) {
-      const icon = mode === "up" ? "🔺" : "⏸";
+      const icon = mode === "up" ? "🔺" : (mode === "hold" ? "⏸" : "🎯");
       if (ns) {
         ns.className = `next-session ${mode} visible`;
         ns.innerHTML = `
@@ -1049,7 +1114,7 @@ function renderSummary(sid) {
     <div class="summary-row ${rec.mode}">
       <div class="sr-name">${escapeHtml(ex.name)}</div>
       <div class="sr-target">${rec.sets}×${rec.tRepsLabel} @ RIR ${rec.rirLabel}</div>
-      <div class="sr-weight">${rec.weight.toFixed(2)} kg<small>${rec.mode === "up" ? "↑ subir" : "= mantener"}</small></div>
+      <div class="sr-weight">${rec.weight.toFixed(2)} kg<small>${rec.mode === "up" ? "↑ subir" : rec.mode === "hold" ? "= mantener" : "⟳ ajustar"}</small></div>
     </div>
   `).join("");
 }
@@ -1316,7 +1381,7 @@ document.getElementById("strategy").addEventListener("change", () => { renderAll
 // =========================================================
 // Service Worker (PWA) + aviso de actualización
 // =========================================================
-const APP_VERSION = "v8";
+const APP_VERSION = "v9";
 document.getElementById("app-version").textContent =
   `Calculadora RIR ${APP_VERSION} · actualiza sola al abrir con conexión`;
 
