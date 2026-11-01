@@ -415,6 +415,97 @@
     margin-top: 14px;
     letter-spacing: 0.3px;
   }
+
+  /* Diálogo de pegar rutina */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    z-index: 1000;
+    padding: 20px;
+    overflow-y: auto;
+  }
+  .modal-backdrop.show { display: flex; align-items: flex-start; justify-content: center; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 760px;
+    padding: 20px 22px;
+    margin: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .modal h3 { margin: 0 0 6px 0; font-size: 18px; }
+  .modal-help {
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    margin: 0 0 12px 0;
+  }
+  .modal-help code {
+    background: var(--panel-2);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--accent);
+    font-size: 11.5px;
+  }
+  .modal textarea {
+    width: 100%;
+    min-height: 220px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    resize: vertical;
+  }
+  .modal textarea:focus { outline: none; border-color: var(--accent); }
+  .paste-preview {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--muted);
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .paste-preview .pp-session {
+    color: var(--text);
+    font-weight: 600;
+    margin: 8px 0 3px;
+  }
+  .paste-preview .pp-session:first-child { margin-top: 0; }
+  .paste-preview .pp-ex { padding-left: 12px; line-height: 1.6; }
+  .paste-preview .pp-ex b { color: var(--text); font-weight: 500; }
+  .paste-preview .pp-warn { color: var(--warn); margin-top: 8px; line-height: 1.6; }
+  .paste-preview .pp-count { color: var(--accent); font-weight: 600; margin-bottom: 8px; }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .modal-actions button {
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 9px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .modal-actions button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .modal-actions button.warn { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 600; }
+  .modal-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
   .info-box {
     background: var(--panel);
     border: 1px solid var(--border);
@@ -541,6 +632,7 @@
   <button class="secondary" onclick="setAllExpanded(true)" title="Desplegar todos los ejercicios">⤢ Expandir</button>
   <button class="secondary" onclick="setAllExpanded(false)" title="Plegar todos los ejercicios">⤡ Colapsar</button>
   <button id="edit-toggle" class="secondary" onclick="toggleEditMode()">✏️ Editar rutina</button>
+  <button class="secondary" onclick="openPasteModal()" title="Cargar una rutina entera pegando texto">📋 Pegar rutina</button>
   <button class="secondary" onclick="exportRoutine()" title="Descargar rutina + registros en JSON">⬇️ Exportar</button>
   <button class="secondary" onclick="importRoutine()" title="Cargar rutina desde JSON">⬆️ Importar</button>
   <button class="secondary" onclick="resetRoutine()" title="Volver a la rutina del PDF original">🔄 Rutina PDF</button>
@@ -578,6 +670,7 @@
     <p><b>Doble progresión (tarjeta grande bajo cada ejercicio):</b> cuando <b>todas las series</b> lleguen al extremo alto del rango con el RIR objetivo, la tarjeta verde te dice el nuevo peso para la próxima sesión. Si no llegas, se queda ámbar y mantienes peso.</p>
     <p><b>Plegar ejercicios:</b> pulsa la cabecera de cualquier ejercicio para desplegar o plegar su tabla de series. Plegado sigues viendo el contador de series registradas (<b>2/4</b>) y el peso sugerido para la próxima sesión, así localizas rápido dónde vas. Los botones <b>⤢ Expandir</b> / <b>⤡ Colapsar</b> afectan a todos los de la sesión activa. El estado se recuerda entre visitas.</p>
     <p><b>Editar la rutina:</b> pulsa <b>✏️ Editar rutina</b> para renombrar ejercicios y sesiones, cambiar series/reps/RIR/descanso/incremento, añadir o eliminar ejercicios (➕ y 🗑) y reordenarlos (🔼🔽). Usa <b>➕ Añadir sesión</b> en las pestañas para crear una nueva. Los cambios se guardan al momento.</p>
+    <p><b>Pegar rutina:</b> el botón <b>📋 Pegar rutina</b> carga un plan entero de una vez. Una línea por ejercicio, sesiones separadas por líneas que empiecen con <code>#</code>, y campos separados por <code>|</code> o tabulador: <code>nombre | series | reps | RIR | descanso | incremento</code>. Sólo el nombre es obligatorio. Antes de aplicar te muestra una vista previa de lo que ha entendido y avisa de lo que haya tenido que asumir. Puedes <b>añadir</b> las sesiones a lo que ya tienes o <b>reemplazar</b> la rutina entera.</p>
     <p><b>Exportar / importar:</b> <b>⬇️ Exportar</b> descarga un JSON con tu rutina y todos tus registros (útil como copia de seguridad o para pasar entre móvil y ordenador). <b>⬆️ Importar</b> lo restaura. <b>🔄 Rutina PDF</b> vuelve a la rutina original del documento.</p>
     <p><b>RIR</b> = repeticiones en reserva (las que te quedarían antes del fallo).</p>
   </details>
@@ -588,6 +681,28 @@
 <div class="update-banner" id="update-banner">
   <span>Nueva versión disponible</span>
   <button onclick="location.reload()">Actualizar</button>
+</div>
+
+<div class="modal-backdrop" id="paste-modal">
+  <div class="modal">
+    <h3>📋 Pegar rutina</h3>
+    <p class="modal-help">
+      Una línea por ejercicio. Las sesiones empiezan por <code>#</code>.<br>
+      Campos separados por <code>|</code> o tabulador:
+      <code>nombre | series | reps | RIR | descanso | incremento</code><br>
+      Sólo el nombre es obligatorio. Lo que falte usa valores por defecto
+      (3 series, 8-12 reps, RIR 1-2, 90 s, 2,5 kg).<br>
+      En la cabecera de sesión puedes indicar el tipo y un RIR por defecto:
+      <code># Torso A | Fuerza | RIR 2</code>
+    </p>
+    <textarea id="paste-text" spellcheck="false" placeholder="# Torso A | Fuerza | RIR 2&#10;Press banca con barra | 3 | 6-8 | 2 | 2-3 min&#10;Dominadas o jalón | 3 | 8-10 | 2 | 2 min&#10;Elevaciones laterales | 2 | 12-15 | 0-1 | 60 s | 1.25&#10;&#10;# Torso B | Hipertrofia&#10;Press hombros con mancuernas | 3 | 8-10 | 2 | 2 min"></textarea>
+    <div class="paste-preview" id="paste-preview">Pega el texto para ver la vista previa.</div>
+    <div class="modal-actions">
+      <button onclick="closePasteModal()">Cancelar</button>
+      <button id="paste-append" onclick="applyPasted('append')" disabled>➕ Añadir sesiones</button>
+      <button id="paste-replace" class="warn" onclick="applyPasted('replace')" disabled>♻️ Reemplazar rutina</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -902,6 +1017,180 @@ function importRoutine() {
     reader.readAsText(file);
   };
   input.click();
+}
+
+// =========================================================
+// Importar rutina desde texto
+// =========================================================
+// Extrae un rango de un campo suelto: "8-10" → [8,10]; "3" → [3,3]
+function parseRange(raw, defMin, defMax) {
+  if (raw === null || raw === undefined) return [defMin, defMax];
+  const s = String(raw).replace(/[^\d.,\-]/g, " ").trim();
+  const m = s.match(/(\d+(?:[.,]\d+)?)\s*-\s*(\d+(?:[.,]\d+)?)/);
+  if (m) return [parseFloat(m[1].replace(",", ".")), parseFloat(m[2].replace(",", "."))];
+  const one = s.match(/(\d+(?:[.,]\d+)?)/);
+  if (one) { const v = parseFloat(one[1].replace(",", ".")); return [v, v]; }
+  return [defMin, defMax];
+}
+
+function parseRoutineText(text) {
+  const sessions = [];
+  const warnings = [];
+  let current = null, sessionRir = null;
+
+  String(text || "").split(/\r?\n/).forEach((rawLine, idx) => {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("//")) return;
+
+    // ---- cabecera de sesión ----
+    if (line.startsWith("#")) {
+      const parts = line.replace(/^#+/, "").split("|").map(p => p.trim()).filter(Boolean);
+      const name = parts[0] || `Sesión ${sessions.length + 1}`;
+      let tag = "Hipertrofia";
+      sessionRir = null;
+      parts.slice(1).forEach(p => {
+        if (/fuerza/i.test(p)) tag = "Fuerza";
+        else if (/hipertrofia/i.test(p)) tag = "Hipertrofia";
+        else if (/rir/i.test(p)) sessionRir = p;
+      });
+      current = {
+        id: newId("s"), name, tag,
+        tagClass: tag.toLowerCase() === "fuerza" ? "fuerza" : "hipertrofia",
+        exercises: []
+      };
+      sessions.push(current);
+      return;
+    }
+
+    if (!current) {
+      current = { id: newId("s"), name: "Sesión 1", tag: "Hipertrofia", tagClass: "hipertrofia", exercises: [] };
+      sessions.push(current);
+    }
+
+    // ---- ejercicio ----
+    let fields = line.split(/\s*\|\s*|\t+/).map(f => f.trim()).filter(f => f !== "");
+    if (fields.length === 1) fields = line.split(/\s{2,}/).map(f => f.trim()).filter(Boolean);
+
+    let [name, setsRaw, repsRaw, rirRaw, restRaw, incRaw] = fields;
+
+    // forma compacta en un solo campo: "Press banca 3x6-8 RIR 2 90 s"
+    if (fields.length === 1) {
+      const c = name.match(/^(.*?)\s+(\d+)\s*[xX×]\s*(\d+\s*(?:-\s*\d+)?)(.*)$/);
+      if (c) {
+        name = c[1].trim();
+        setsRaw = c[2];
+        repsRaw = c[3];
+        const tail = c[4] || "";
+        const rirM = tail.match(/RIR\s*(\d+\s*(?:-\s*\d+)?)/i);
+        if (rirM) rirRaw = rirM[1];
+        const rest = tail.replace(/RIR\s*\d+\s*(?:-\s*\d+)?/i, "").replace(/^[\s,;·|-]+/, "").trim();
+        if (rest) restRaw = rest;
+      }
+    }
+
+    if (!name) { warnings.push(`Línea ${idx + 1}: sin nombre, ignorada.`); return; }
+
+    const sets = Math.max(1, Math.round(parseRange(setsRaw, 3, 3)[0]));
+    const [repsMin, repsMax] = parseRange(repsRaw, 8, 12);
+    const [rirA, rirB] = parseRange(rirRaw !== undefined ? rirRaw : sessionRir, 1, 2);
+    const inc = incRaw ? (parseFloat(String(incRaw).replace(",", ".")) || 2.5) : 2.5;
+
+    if (!setsRaw) warnings.push(`"${name}": sin series, se asumen ${sets}.`);
+    if (!repsRaw) warnings.push(`"${name}": sin reps, se asume ${repsMin}-${repsMax}.`);
+
+    current.exercises.push({
+      id: newId("ex"),
+      name,
+      sets,
+      repsMin: Math.min(repsMin, repsMax),
+      repsMax: Math.max(repsMin, repsMax),
+      rirMin: Math.min(rirA, rirB),
+      rirMax: Math.max(rirA, rirB),
+      rest: restRaw || "90 s",
+      inc,
+    });
+  });
+
+  const empty = sessions.filter(s => s.exercises.length === 0);
+  empty.forEach(s => warnings.push(`La sesión "${s.name}" no tiene ejercicios.`));
+
+  return { sessions, warnings };
+}
+
+let pastedParse = null;
+
+function openPasteModal() {
+  document.getElementById("paste-modal").classList.add("show");
+  renderPastePreview();
+  setTimeout(() => document.getElementById("paste-text").focus(), 50);
+}
+function closePasteModal() {
+  document.getElementById("paste-modal").classList.remove("show");
+}
+
+function renderPastePreview() {
+  const text = document.getElementById("paste-text").value;
+  const prev = document.getElementById("paste-preview");
+  const btnA = document.getElementById("paste-append");
+  const btnR = document.getElementById("paste-replace");
+
+  if (!text.trim()) {
+    pastedParse = null;
+    prev.innerHTML = "Pega el texto para ver la vista previa.";
+    btnA.disabled = true; btnR.disabled = true;
+    return;
+  }
+
+  pastedParse = parseRoutineText(text);
+  const { sessions, warnings } = pastedParse;
+  const totalEx = sessions.reduce((n, s) => n + s.exercises.length, 0);
+  const usable = sessions.some(s => s.exercises.length > 0);
+
+  let html = `<div class="pp-count">${sessions.length} ${sessions.length === 1 ? "sesión" : "sesiones"} · ${totalEx} ${totalEx === 1 ? "ejercicio" : "ejercicios"}</div>`;
+  sessions.forEach(s => {
+    html += `<div class="pp-session">${escapeHtml(s.name)} <span style="font-weight:400">· ${escapeHtml(s.tag)}</span></div>`;
+    s.exercises.forEach(ex => {
+      const rir = ex.rirMin === ex.rirMax ? ex.rirMin : `${ex.rirMin}-${ex.rirMax}`;
+      html += `<div class="pp-ex">· <b>${escapeHtml(ex.name)}</b> — ${ex.sets}×${ex.repsMin}-${ex.repsMax} @ RIR ${rir} · ${escapeHtml(ex.rest)} · ±${ex.inc} kg</div>`;
+    });
+  });
+  if (warnings.length) {
+    html += `<div class="pp-warn">⚠ ${warnings.map(escapeHtml).join("<br>⚠ ")}</div>`;
+  }
+  prev.innerHTML = html;
+  btnA.disabled = !usable;
+  btnR.disabled = !usable;
+}
+
+function applyPasted(mode) {
+  if (!pastedParse) return;
+  const incoming = pastedParse.sessions.filter(s => s.exercises.length > 0);
+  if (!incoming.length) return;
+
+  const totalEx = incoming.reduce((n, s) => n + s.exercises.length, 0);
+
+  if (mode === "replace") {
+    const msg = `Vas a reemplazar la rutina entera por ${incoming.length} sesiones (${totalEx} ejercicios).\n\n` +
+                `Se borrarán también los registros de series de la rutina actual. ` +
+                `Si quieres conservarlos, cancela y exporta antes con ⬇️ Exportar.\n\n¿Continuar?`;
+    if (!confirm(msg)) return;
+    routine = { sessions: incoming };
+    state = {};
+    openExercises = {};
+    nextSessionMap = {};
+  } else {
+    if (!confirm(`Se añadirán ${incoming.length} sesiones (${totalEx} ejercicios) a tu rutina actual.\n\n¿Continuar?`)) return;
+    routine.sessions.push(...incoming);
+  }
+
+  currentSession = incoming[0].id;
+  saveRoutine();
+  saveData(true);
+  closePasteModal();
+  document.getElementById("paste-text").value = "";
+  pastedParse = null;
+  buildAll();
+  flash(mode === "replace" ? "Rutina reemplazada ✅" : "Sesiones añadidas ✅");
 }
 
 function toggleEditMode() {
@@ -1377,11 +1666,18 @@ loadData();
 buildAll();
 
 document.getElementById("strategy").addEventListener("change", () => { renderAll(); saveData(true); });
+document.getElementById("paste-text").addEventListener("input", renderPastePreview);
+document.getElementById("paste-modal").addEventListener("click", (e) => {
+  if (e.target.id === "paste-modal") closePasteModal();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closePasteModal();
+});
 
 // =========================================================
 // Service Worker (PWA) + aviso de actualización
 // =========================================================
-const APP_VERSION = "v9";
+const APP_VERSION = "v10";
 document.getElementById("app-version").textContent =
   `Calculadora RIR ${APP_VERSION} · actualiza sola al abrir con conexión`;
 

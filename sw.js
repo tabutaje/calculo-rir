@@ -6,7 +6,7 @@
 //   · Resto de assets (iconos, manifest) → cache-first: son estáticos.
 //
 // Sube CACHE_VERSION al cambiar los assets estáticos para forzar limpieza.
-const CACHE_VERSION = "rutina-rir-v9";
+const CACHE_VERSION = "rutina-rir-v10";
 const CORE_ASSETS = [
   "./",
   "./index.html",
