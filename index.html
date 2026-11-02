@@ -172,6 +172,64 @@
   .ex-progress.done { border-color: var(--accent-2); color: var(--accent-2); background: rgba(58,166,117,0.1); }
   .ex-body { display: none; }
   .exercise.open .ex-body { display: block; }
+
+  /* Superseries */
+  .exercise.grouped { border-left: 3px solid var(--accent); }
+  .ss-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: rgba(79,140,255,0.18);
+    color: var(--accent);
+    flex-shrink: 0;
+    text-transform: uppercase;
+  }
+  .ss-note {
+    grid-column: 1 / -1;
+    font-size: 11.5px;
+    color: var(--accent);
+    background: rgba(79,140,255,0.07);
+    border: 1px dashed rgba(79,140,255,0.35);
+    border-radius: 6px;
+    padding: 7px 11px;
+    margin: 0 16px 10px;
+    line-height: 1.5;
+  }
+
+  /* Enlace de referencia técnica */
+  .media-btn {
+    font-size: 13px;
+    text-decoration: none;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+    line-height: 1.4;
+  }
+  .media-btn:hover { border-color: var(--accent); background: rgba(79,140,255,0.1); }
+  .media-btn.pinned { border-color: var(--accent-2); background: rgba(58,166,117,0.1); }
+
+  /* Fila extra de edición */
+  .ex-edit-extra {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 8px;
+    align-items: center;
+    padding: 0 16px 12px;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--border);
+  }
+  .ex-edit-extra label {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0.4px;
+  }
+  .ex-edit-extra .edit-input { text-align: left; }
   .ex-meta {
     color: var(--muted);
     font-size: 12px;
@@ -670,7 +728,11 @@
     <p><b>Doble progresión (tarjeta grande bajo cada ejercicio):</b> cuando <b>todas las series</b> lleguen al extremo alto del rango con el RIR objetivo, la tarjeta verde te dice el nuevo peso para la próxima sesión. Si no llegas, se queda ámbar y mantienes peso.</p>
     <p><b>Plegar ejercicios:</b> pulsa la cabecera de cualquier ejercicio para desplegar o plegar su tabla de series. Plegado sigues viendo el contador de series registradas (<b>2/4</b>) y el peso sugerido para la próxima sesión, así localizas rápido dónde vas. Los botones <b>⤢ Expandir</b> / <b>⤡ Colapsar</b> afectan a todos los de la sesión activa. El estado se recuerda entre visitas.</p>
     <p><b>Editar la rutina:</b> pulsa <b>✏️ Editar rutina</b> para renombrar ejercicios y sesiones, cambiar series/reps/RIR/descanso/incremento, añadir o eliminar ejercicios (➕ y 🗑) y reordenarlos (🔼🔽). Usa <b>➕ Añadir sesión</b> en las pestañas para crear una nueva. Los cambios se guardan al momento.</p>
-    <p><b>Pegar rutina:</b> el botón <b>📋 Pegar rutina</b> carga un plan entero de una vez. Una línea por ejercicio, sesiones separadas por líneas que empiecen con <code>#</code>, y campos separados por <code>|</code> o tabulador: <code>nombre | series | reps | RIR | descanso | incremento</code>. Sólo el nombre es obligatorio. Antes de aplicar te muestra una vista previa de lo que ha entendido y avisa de lo que haya tenido que asumir. Puedes <b>añadir</b> las sesiones a lo que ya tienes o <b>reemplazar</b> la rutina entera.</p>
+    <p><b>Pegar rutina:</b> el botón <b>📋 Pegar rutina</b> carga un plan entero de una vez. Una línea por ejercicio, sesiones separadas por líneas que empiecen con <code>#</code>, y campos separados por <code>|</code> o tabulador: <code>nombre | series | reps | RIR | descanso | incremento | enlace</code>. Sólo el nombre es obligatorio. Antes de aplicar te muestra una vista previa de lo que ha entendido y avisa de lo que haya tenido que asumir. Puedes <b>añadir</b> las sesiones a lo que ya tienes o <b>reemplazar</b> la rutina entera.</p>
+
+    <p><b>Superseries:</b> los ejercicios marcados con la misma letra aparecen con el distintivo azul <b>⇄ SS A</b> y una barra azul al lado. Significa que alternas entre ellos: una serie de cada uno con 15-20 s de transición, y el descanso completo al terminar la pareja. Cada ejercicio mantiene su propio registro de peso, reps y RIR por separado. Al pegar se marcan con el prefijo <code>&gt;A</code>; en el modo edición tienes un campo <b>Superserie</b> donde escribir la letra (o vaciarlo para desagrupar).</p>
+
+    <p><b>Referencia técnica:</b> cada ejercicio lleva un botón <b>🎥</b> que abre una búsqueda de su técnica en YouTube. Si prefieres fijar un vídeo concreto, pega su URL en el campo <b>Enlace vídeo</b> del modo edición y el botón irá directo a él (se pone en verde cuando tiene enlace propio). No se incrustan vídeos dentro de la app para no romper el funcionamiento sin conexión.</p>
     <p><b>Exportar / importar:</b> <b>⬇️ Exportar</b> descarga un JSON con tu rutina y todos tus registros (útil como copia de seguridad o para pasar entre móvil y ordenador). <b>⬆️ Importar</b> lo restaura. <b>🔄 Rutina PDF</b> vuelve a la rutina original del documento.</p>
     <p><b>RIR</b> = repeticiones en reserva (las que te quedarían antes del fallo).</p>
   </details>
@@ -689,11 +751,13 @@
     <p class="modal-help">
       Una línea por ejercicio. Las sesiones empiezan por <code>#</code>.<br>
       Campos separados por <code>|</code> o tabulador:
-      <code>nombre | series | reps | RIR | descanso | incremento</code><br>
+      <code>nombre | series | reps | RIR | descanso | incremento | enlace</code><br>
       Sólo el nombre es obligatorio. Lo que falte usa valores por defecto
       (3 series, 8-12 reps, RIR 1-2, 90 s, 2,5 kg).<br>
       En la cabecera de sesión puedes indicar el tipo y un RIR por defecto:
-      <code># Torso A | Fuerza | RIR 2</code>
+      <code># Torso A | Fuerza | RIR 2</code><br>
+      Para una <b>superserie</b>, empieza la línea con <code>&gt;A</code> (o B, C…):
+      los ejercicios con la misma letra quedan agrupados.
     </p>
     <textarea id="paste-text" spellcheck="false" placeholder="# Torso A | Fuerza | RIR 2&#10;Press banca con barra | 3 | 6-8 | 2 | 2-3 min&#10;Dominadas o jalón | 3 | 8-10 | 2 | 2 min&#10;Elevaciones laterales | 2 | 12-15 | 0-1 | 60 s | 1.25&#10;&#10;# Torso B | Hipertrofia&#10;Press hombros con mancuernas | 3 | 8-10 | 2 | 2 min"></textarea>
     <div class="paste-preview" id="paste-preview">Pega el texto para ver la vista previa.</div>
@@ -892,6 +956,12 @@ function updateExField(sid, exId, field, value) {
   if (["sets", "repsMin", "repsMax", "rirMin", "rirMax", "inc"].includes(field)) {
     const n = parseFloat(value);
     ex[field] = isNaN(n) ? ex[field] : n;
+  } else if (field === "group") {
+    const g = String(value || "").trim().toUpperCase();
+    ex.group = g || null;
+  } else if (field === "media") {
+    const u = String(value || "").trim();
+    ex.media = /^https?:\/\//i.test(u) ? u : null;
   } else {
     ex[field] = value;
   }
@@ -918,7 +988,7 @@ function addExercise(sid) {
     id: newId("ex"),
     name: "Nuevo ejercicio",
     sets: 3, repsMin: 8, repsMax: 12, rirMin: 1, rirMax: 2,
-    rest: "90 s", inc: 2.5,
+    rest: "90 s", inc: 2.5, group: null, media: null,
   });
   saveRoutine();
   buildAll();
@@ -1068,10 +1138,16 @@ function parseRoutineText(text) {
     }
 
     // ---- ejercicio ----
-    let fields = line.split(/\s*\|\s*|\t+/).map(f => f.trim()).filter(f => f !== "");
-    if (fields.length === 1) fields = line.split(/\s{2,}/).map(f => f.trim()).filter(Boolean);
+    // Prefijo ">A " marca pertenencia a la superserie A
+    let group = null;
+    let body = line;
+    const gm = body.match(/^>\s*([A-Za-z0-9]{1,3})\s+(.*)$/);
+    if (gm) { group = gm[1].toUpperCase(); body = gm[2].trim(); }
 
-    let [name, setsRaw, repsRaw, rirRaw, restRaw, incRaw] = fields;
+    let fields = body.split(/\s*\|\s*|\t+/).map(f => f.trim()).filter(f => f !== "");
+    if (fields.length === 1) fields = body.split(/\s{2,}/).map(f => f.trim()).filter(Boolean);
+
+    let [name, setsRaw, repsRaw, rirRaw, restRaw, incRaw, mediaRaw] = fields;
 
     // forma compacta en un solo campo: "Press banca 3x6-8 RIR 2 90 s"
     if (fields.length === 1) {
@@ -1108,6 +1184,8 @@ function parseRoutineText(text) {
       rirMax: Math.max(rirA, rirB),
       rest: restRaw || "90 s",
       inc,
+      group,
+      media: (mediaRaw && /^https?:\/\//i.test(mediaRaw)) ? mediaRaw : null,
     });
   });
 
@@ -1151,7 +1229,9 @@ function renderPastePreview() {
     html += `<div class="pp-session">${escapeHtml(s.name)} <span style="font-weight:400">· ${escapeHtml(s.tag)}</span></div>`;
     s.exercises.forEach(ex => {
       const rir = ex.rirMin === ex.rirMax ? ex.rirMin : `${ex.rirMin}-${ex.rirMax}`;
-      html += `<div class="pp-ex">· <b>${escapeHtml(ex.name)}</b> — ${ex.sets}×${ex.repsMin}-${ex.repsMax} @ RIR ${rir} · ${escapeHtml(ex.rest)} · ±${ex.inc} kg</div>`;
+      const ss = ex.group ? `<span style="color:var(--accent);font-weight:600">[SS ${escapeHtml(ex.group)}]</span> ` : "";
+      const med = ex.media ? ` · 🎥 enlace propio` : "";
+      html += `<div class="pp-ex">· ${ss}<b>${escapeHtml(ex.name)}</b> — ${ex.sets}×${ex.repsMin}-${ex.repsMax} @ RIR ${rir} · ${escapeHtml(ex.rest)} · ±${ex.inc} kg${med}</div>`;
     });
   });
   if (warnings.length) {
@@ -1212,6 +1292,14 @@ function getTargetReps(ex, strategy) {
 function getTargetRIR(ex) { return (ex.rirMin + ex.rirMax) / 2; }
 function rirRangeLabel(ex) {
   return ex.rirMin === ex.rirMax ? `${ex.rirMin}` : `${ex.rirMin}-${ex.rirMax}`;
+}
+
+// Enlace de referencia técnica: el propio del ejercicio si lo has fijado,
+// si no una búsqueda en YouTube. Así funciona también con ejercicios nuevos.
+function exerciseMediaUrl(ex) {
+  if (ex.media && /^https?:\/\//i.test(ex.media)) return ex.media;
+  return "https://www.youtube.com/results?search_query=" +
+         encodeURIComponent(`como hacer ${ex.name} tecnica correcta`);
 }
 
 // Clasifica una serie comparando reps-hasta-el-fallo (reps + RIR) con la
@@ -1510,7 +1598,9 @@ function buildSummaryCard(s) {
 
 function buildExerciseCard(s, ex) {
   const el = document.createElement("div");
-  el.className = "exercise" + (!editMode && isExpanded(s.id, ex.id) ? " open" : "");
+  el.className = "exercise"
+    + (!editMode && isExpanded(s.id, ex.id) ? " open" : "")
+    + (ex.group ? " grouped" : "");
   el.id = `ex-${s.id}-${ex.id}`;
 
   const rirLabel = ex.rirMin === ex.rirMax ? ex.rirMin : `${ex.rirMin}-${ex.rirMax}`;
@@ -1555,11 +1645,36 @@ function buildExerciseCard(s, ex) {
         updateExField(s.id, ex.id, e.target.dataset.field, e.target.value);
       });
     });
+    el.appendChild(header);
+
+    // Fila extra: superserie y enlace de referencia
+    const extra = document.createElement("div");
+    extra.className = "ex-edit-extra";
+    extra.innerHTML = `
+      <label>Superserie</label>
+      <input type="text" class="edit-input" data-field="group" value="${escapeHtml(ex.group || "")}"
+             placeholder="vacío = suelto · A, B, C… = agrupado" maxlength="3">
+      <label>Enlace vídeo</label>
+      <input type="url" class="edit-input" data-field="media" value="${escapeHtml(ex.media || "")}"
+             placeholder="vacío = busca en YouTube automáticamente">
+    `;
+    extra.querySelectorAll('.edit-input').forEach(inp => {
+      inp.addEventListener("change", (e) => {
+        updateExField(s.id, ex.id, e.target.dataset.field, e.target.value);
+      });
+    });
+    el.appendChild(extra);
+    return el;
   } else {
+    const mediaUrl = exerciseMediaUrl(ex);
+    const pinned = ex.media ? " pinned" : "";
+    const mediaTitle = ex.media ? "Abrir tu enlace de referencia" : "Buscar la técnica en YouTube";
     header.innerHTML = `
       <div class="ex-name">
         <span class="ex-chevron">▶</span>
+        ${ex.group ? `<span class="ss-badge">⇄ SS ${escapeHtml(ex.group)}</span>` : ""}
         <span>${escapeHtml(ex.name)}</span>
+        <a class="media-btn${pinned}" href="${escapeHtml(mediaUrl)}" target="_blank" rel="noopener noreferrer" title="${mediaTitle}">🎥</a>
         <span class="ex-progress" id="prog-${s.id}-${ex.id}">0/${ex.sets}</span>
         <span class="next-weight-pill hidden" id="pill-${s.id}-${ex.id}"></span>
       </div>
@@ -1568,6 +1683,7 @@ function buildExerciseCard(s, ex) {
       <div class="ex-meta"><span>RIR</span><span>${rirLabel}</span></div>
       <div class="ex-meta"><span>Descanso</span><span>${escapeHtml(ex.rest)}</span></div>
     `;
+    header.querySelector(".media-btn").addEventListener("click", (e) => e.stopPropagation());
     header.addEventListener("click", () => toggleExercise(s.id, ex.id));
   }
   el.appendChild(header);
@@ -1677,7 +1793,7 @@ document.addEventListener("keydown", (e) => {
 // =========================================================
 // Service Worker (PWA) + aviso de actualización
 // =========================================================
-const APP_VERSION = "v10";
+const APP_VERSION = "v11";
 document.getElementById("app-version").textContent =
   `Calculadora RIR ${APP_VERSION} · actualiza sola al abrir con conexión`;
 
