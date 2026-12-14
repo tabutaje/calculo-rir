@@ -5,7 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Rutina Torso / Pierna — Calculadora RIR</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0f1115">
+<meta name="theme-color" content="#faf6f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
+<script>
+  // Antes de pintar: "auto" sigue al móvil, y el usuario puede forzar una piel.
+  (function () {
+    try {
+      var pref = localStorage.getItem("rutina-torso-pierna-theme-v1") || "auto";
+      var dark = pref === "dark" || (pref === "auto" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    } catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
+  })();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,21 +26,98 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <style>
+  /* ---------------------------------------------------------------
+     Dos pieles sobre los mismos tokens. La clara es la base; la oscura
+     las reescribe. El tema se fija en <html data-theme> antes de pintar
+     (script en el <head>), así que no hay parpadeo al abrir.
+     --------------------------------------------------------------- */
   :root {
-    --bg: #0f1115;
-    --panel: #171a21;
-    --panel-2: #1f232c;
-    --border: #2a2f3a;
-    --text: #e6e8ec;
-    --muted: #9aa1ac;
-    --accent: #4f8cff;
-    --accent-2: #3aa675;
-    --warn: #e0a83a;
-    --danger: #e0533a;
+    color-scheme: light;
+    --bg: #faf6f0;
+    --bg-soft: #f3ece3;
+    --panel: #ffffff;
+    --panel-2: #f4efe8;
+    --panel-3: #ebe3d9;
+    --border: #e8e0d6;
+    --text: #2b2522;
+    --muted: #857a70;
+    --accent: #2563eb;
+    --accent-ink: #1d4ed8;
+    --accent-soft: #e8f0ff;
+    --accent-line: #b9d0ff;
+    --accent-2: #059669;
+    --accent-2-soft: #dcf5ea;
+    --warn: #b45309;
+    --warn-soft: #fdf0dc;
+    --danger: #dc2626;
+    --danger-ink: #b91c1c;
+    --danger-soft: #fdeaea;
+    --brand-1: #f97316;
+    --brand-2: #fb923c;
+    --on-brand: #ffffff;
+    --brand-ink: #c2410c;
     --torso: #c0392b;
     --pierna-a: #c0392b;
     --torso-b: #1f8f5e;
     --pierna-b: #1f8f5e;
+    --shadow: 0 2px 10px rgba(80,60,40,.07), 0 1px 2px rgba(80,60,40,.05);
+    --shadow-brand: 0 8px 24px rgba(249,115,22,.28);
+    --heat-0: #ece5db;
+    --heat-1: #fcd9b8;
+    --heat-2: #fab072;
+    --heat-3: #f6863a;
+    --heat-4: #ea580c;
+    --on-solid: #ffffff;
+    --brand-text: #c2410c;
+    --nav-bg: rgba(255, 255, 255, .94);
+    --scrim: rgba(60, 45, 30, .38);
+    --shadow-pop: 0 6px 24px rgba(80,60,40,.16);
+    --shadow-modal: 0 20px 60px rgba(80,60,40,.26);
+    --r-sm: 10px; --r-md: 14px; --r-lg: 18px; --r-xl: 22px;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #141210;
+    --bg-soft: #1a1714;
+    --panel: #1e1b18;
+    --panel-2: #272320;
+    --panel-3: #332d28;
+    --border: #342f2a;
+    --text: #f5f1ec;
+    --muted: #a8a09a;
+    --accent: #60a5fa;
+    --accent-ink: #93c5fd;
+    --accent-soft: #1b2740;
+    --accent-line: #2f5fa8;
+    --accent-2: #34d399;
+    --accent-2-soft: #10332a;
+    --warn: #fbbf24;
+    --warn-soft: #3a2d12;
+    --danger: #f87171;
+    --danger-ink: #ff9c87;
+    --danger-soft: #3a1c18;
+    --brand-1: #f97316;
+    --brand-2: #fbbf24;
+    --on-brand: #ffffff;
+    --brand-ink: #7c2d12;
+    --torso: #e0523f;
+    --pierna-a: #e0523f;
+    --torso-b: #2fae77;
+    --pierna-b: #2fae77;
+    --shadow: none;
+    --shadow-brand: 0 8px 24px rgba(249,115,22,.22);
+    --heat-0: #272320;
+    --heat-1: #5a3317;
+    --heat-2: #8c4a18;
+    --heat-3: #c2620f;
+    --heat-4: #f59e0b;
+    --on-solid: #16120f;
+    --brand-text: #fb923c;
+    --nav-bg: rgba(30, 27, 24, .96);
+    --scrim: rgba(0, 0, 0, .65);
+    --shadow-pop: 0 6px 24px rgba(0,0,0,.45);
+    --shadow-modal: 0 20px 60px rgba(0,0,0,.6);
   }
   * { box-sizing: border-box; }
   body {
@@ -78,7 +167,7 @@
     border: 1px solid var(--border);
     color: var(--text);
   }
-  .toolbar button.danger { background: var(--danger); }
+  .toolbar button.danger { background: var(--danger); color: var(--on-solid); }
   .tabs {
     display: flex;
     gap: 4px;
@@ -115,6 +204,7 @@
   .session-header h2 { margin: 0; font-size: 18px; }
   .badge {
     background: var(--accent-2);
+    color: var(--on-solid);
     padding: 4px 10px;
     border-radius: 4px;
     font-size: 12px;
@@ -144,7 +234,7 @@
     user-select: none;
     transition: background 0.12s;
   }
-  .ex-header:hover { background: #252a34; }
+  .ex-header:hover { background: var(--panel-2); }
   .ex-header.editing { cursor: default; }
   .ex-header.editing:hover { background: var(--panel-2); }
   .ex-name { font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -168,8 +258,8 @@
     letter-spacing: 0.3px;
     flex-shrink: 0;
   }
-  .ex-progress.partial { border-color: rgba(224,168,58,0.5); color: var(--warn); }
-  .ex-progress.done { border-color: var(--accent-2); color: var(--accent-2); background: rgba(58,166,117,0.1); }
+  .ex-progress.partial { border-color: var(--warn); color: var(--warn); background: var(--warn-soft); }
+  .ex-progress.done { border-color: var(--accent-2); color: var(--accent-2); background: var(--accent-2-soft); }
   .ex-body { display: none; }
   .exercise.open .ex-body { display: block; }
 
@@ -181,7 +271,8 @@
     letter-spacing: 0.6px;
     padding: 2px 7px;
     border-radius: 4px;
-    background: rgba(79,140,255,0.18);
+    background: var(--accent-soft);
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
     color: var(--accent);
     flex-shrink: 0;
     text-transform: uppercase;
@@ -190,8 +281,8 @@
     grid-column: 1 / -1;
     font-size: 11.5px;
     color: var(--accent);
-    background: rgba(79,140,255,0.07);
-    border: 1px dashed rgba(79,140,255,0.35);
+    background: var(--accent-soft);
+    border: 1px dashed var(--accent-line);
     border-radius: 6px;
     padding: 7px 11px;
     margin: 0 16px 10px;
@@ -209,8 +300,8 @@
     flex-shrink: 0;
     line-height: 1.4;
   }
-  .media-btn:hover { border-color: var(--accent); background: rgba(79,140,255,0.1); }
-  .media-btn.pinned { border-color: var(--accent-2); background: rgba(58,166,117,0.1); }
+  .media-btn:hover { border-color: var(--accent); background: var(--accent-soft); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .media-btn.pinned { border-color: var(--accent-2); background: var(--accent-2-soft); }
 
   /* Fila extra de edición */
   .ex-edit-extra {
@@ -230,6 +321,26 @@
     letter-spacing: 0.4px;
   }
   .ex-edit-extra .edit-input { text-align: left; }
+  /* Cabecera plegada: una columna, con las cifras en cajas legibles en vez
+     de etiquetas grises apiladas. El modo edición conserva su rejilla. */
+  .ex-header:not(.editing) { display: block; }
+  .ex-dots { display: flex; gap: 5px; margin: 11px 0; }
+  .ex-dots .dot { height: 7px; flex: 1; border-radius: 4px; background: var(--panel-3); transition: background .15s; }
+  .ex-dots .dot.on { background: var(--accent-2); }
+  .ex-specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .spec {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--r-sm); padding: 9px 5px; text-align: center; min-width: 0;
+  }
+  .spec b { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.3px; }
+  .spec span { display: block; font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+  .ex-tip {
+    font-size: 12.5px; color: var(--muted); line-height: 1.45; margin-top: 10px;
+  }
+  .ex-tip b { color: var(--text); }
+  @media (max-width: 380px) {
+    .ex-specs { grid-template-columns: repeat(2, 1fr); }
+  }
   .ex-meta {
     color: var(--muted);
     font-size: 12px;
@@ -273,8 +384,8 @@
     font-weight: 500;
   }
   .suggest {
-    background: rgba(79,140,255,0.08);
-    border: 1px solid rgba(79,140,255,0.3);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
     padding: 8px 10px;
     border-radius: 6px;
     text-align: center;
@@ -344,36 +455,41 @@
     line-height: 1.4;
   }
   .next-session.up {
-    background: linear-gradient(135deg, rgba(58,166,117,0.18), rgba(58,166,117,0.04));
+    background: var(--accent-2-soft);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent-2) 18%, transparent), color-mix(in srgb, var(--accent-2) 5%, transparent));
     border-color: var(--accent-2);
   }
   .next-session.up .ns-weight { color: var(--accent-2); }
   .next-session.hold {
-    background: linear-gradient(135deg, rgba(224,168,58,0.14), rgba(224,168,58,0.03));
-    border-color: rgba(224,168,58,0.5);
+    background: var(--warn-soft);
+    background: linear-gradient(135deg, var(--warn-soft), color-mix(in srgb, var(--warn) 5%, transparent));
+    border-color: var(--warn);
   }
   .next-session.hold .ns-weight { color: var(--warn); }
   .next-session.adjust {
-    background: linear-gradient(135deg, rgba(79,140,255,0.15), rgba(79,140,255,0.04));
+    background: var(--accent-soft);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 15%, transparent), color-mix(in srgb, var(--accent) 5%, transparent));
     border-color: var(--accent);
   }
   .next-session.adjust .ns-weight { color: var(--accent); }
 
+  /* El peso de la próxima vez es para lo que existe la app: que se lea de un vistazo. */
   .next-weight-pill {
     display: inline-block;
-    font-size: 11px;
-    font-weight: 600;
-    padding: 3px 9px;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 5px 12px;
     border-radius: 999px;
-    background: rgba(79,140,255,0.15);
-    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    color: var(--accent-ink);
     margin-left: 8px;
-    letter-spacing: 0.3px;
+    letter-spacing: -.1px;
     vertical-align: middle;
   }
-  .next-weight-pill.up { background: rgba(58,166,117,0.2); color: var(--accent-2); }
-  .next-weight-pill.hold { background: rgba(224,168,58,0.18); color: var(--warn); }
-  .next-weight-pill.adjust { background: rgba(79,140,255,0.18); color: var(--accent); }
+  .next-weight-pill.up { background: var(--accent-2-soft); border-color: var(--accent-2); color: var(--accent-2); }
+  .next-weight-pill.hold { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+  .next-weight-pill.adjust { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }
   .next-weight-pill.hidden { display: none; }
 
   .summary-card {
@@ -446,7 +562,7 @@
     color: #fff;
     padding: 12px 18px;
     border-radius: 999px;
-    box-shadow: 0 6px 24px rgba(0,0,0,0.45);
+    box-shadow: var(--shadow-pop);
     font-size: 14px;
     font-weight: 600;
     align-items: center;
@@ -479,7 +595,7 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.65);
+    background: var(--scrim);
     z-index: 1000;
     padding: 20px;
     overflow-y: auto;
@@ -493,7 +609,7 @@
     max-width: 760px;
     padding: 20px 22px;
     margin: auto;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    box-shadow: var(--shadow-modal);
   }
   .modal h3 { margin: 0 0 6px 0; font-size: 18px; }
   .modal-help {
@@ -561,8 +677,8 @@
     font-size: 13px;
     font-weight: 500;
   }
-  .modal-actions button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-  .modal-actions button.warn { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 600; }
+  .modal-actions button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-solid); font-weight: 700; }
+  .modal-actions button.warn { background: var(--danger); border-color: var(--danger); color: var(--on-solid); font-weight: 700; }
   .modal-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
   .info-box {
     background: var(--panel);
@@ -631,8 +747,8 @@
     line-height: 1;
   }
   .icon-btn:hover { background: var(--panel-2); }
-  .icon-btn.danger { color: var(--danger); border-color: rgba(224,83,58,0.4); }
-  .icon-btn.danger:hover { background: rgba(224,83,58,0.12); }
+  .icon-btn.danger { color: var(--danger); border-color: var(--danger); }
+  .icon-btn.danger:hover { background: var(--danger-soft); }
   .tab.tab-add {
     background: transparent;
     color: var(--muted);
@@ -704,7 +820,7 @@
     left: 0; right: 0; bottom: 0;
     z-index: 900;
     display: flex;
-    background: rgba(23, 26, 33, .96);
+    background: var(--nav-bg);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--border);
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) 4px;
@@ -727,56 +843,61 @@
     transition: color .15s, background .15s;
   }
   .bottom-nav button .nv-ico { font-size: 19px; line-height: 1; }
-  .bottom-nav button.active { color: var(--accent); background: rgba(79, 140, 255, .1); }
-  .bottom-nav button:active { background: rgba(255,255,255,.05); }
+  .bottom-nav button.active { color: var(--accent); background: var(--accent-soft); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .bottom-nav button:active { background: var(--panel-2); }
 
   /* =========================================================
      Pantalla de inicio
      ========================================================= */
-  .hero {
-    background: linear-gradient(135deg, #1b2740 0%, #171a21 60%);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 20px;
-    margin-bottom: 14px;
-  }
-  .hero-greet { font-size: 13px; color: var(--muted); }
-  .hero-name { font-size: 26px; font-weight: 700; margin: 2px 0 10px 0; }
-  .hero-date { font-size: 12px; color: var(--muted); }
+  .hero { padding: 4px 2px 14px; }
+  .hero-greet { font-size: 14px; color: var(--muted); }
+  .hero-greet b { color: var(--text); font-weight: 600; }
+  .hero-name { font-size: 27px; font-weight: 800; letter-spacing: -.7px; margin: 1px 0 10px 0; }
+  .hero-date { font-size: 13px; color: var(--muted); }
   .hero-streak {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(224, 168, 58, .14);
-    border: 1px solid rgba(224, 168, 58, .35);
-    color: var(--warn);
-    padding: 5px 11px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    margin-top: 10px;
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow);
+    color: var(--text); padding: 7px 13px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; margin-top: 10px;
   }
+  .hero-streak b { color: var(--brand-text); }
 
   .today-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--accent);
-    border-radius: 14px;
-    padding: 16px;
+    background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+    color: var(--on-brand);
+    border: none;
+    border-radius: var(--r-xl);
+    padding: 18px;
     margin-bottom: 14px;
+    box-shadow: var(--shadow-brand);
   }
-  .today-label { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
-  .today-name { font-size: 20px; font-weight: 700; margin: 4px 0 6px 0; }
-  .today-meta { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
-  .today-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .today-label { font-size: 11px; font-weight: 800; letter-spacing: 1.4px; opacity: .9; }
+  .today-name { font-size: 27px; font-weight: 800; letter-spacing: -.5px; margin: 2px 0 3px 0; }
+  .today-meta { font-size: 14px; opacity: .93; margin-bottom: 14px; }
+  .today-actions { display: flex; gap: 12px; align-items: center; }
+  .today-card .btn-primary {
+    flex: 1; background: #fff; color: var(--brand-ink); border-radius: var(--r-md);
+    padding: 14px; font-size: 16px; font-weight: 800; box-shadow: none;
+  }
+  .today-card .btn-ghost {
+    background: rgba(255,255,255,.18); color: #fff; border-color: rgba(255,255,255,.4);
+    border-radius: var(--r-md); padding: 14px 16px; font-weight: 700;
+  }
+  /* anillo de progreso de la sesión */
+  .ring { width: 62px; height: 62px; flex: 0 0 62px; position: relative; }
+  .ring svg { transform: rotate(-90deg); display: block; }
+  .ring .ring-txt {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800;
+  }
   .btn-primary {
     background: var(--accent);
-    color: #fff;
+    color: var(--on-solid);
     border: none;
-    padding: 11px 18px;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 600;
+    padding: 12px 18px;
+    border-radius: var(--r-md);
+    font-size: 15px;
+    font-weight: 700;
     cursor: pointer;
   }
   .btn-ghost {
@@ -789,7 +910,7 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .btn-ghost.danger { border-color: rgba(224,83,58,.4); color: #ff9c87; }
+  .btn-ghost.danger { border-color: var(--danger); color: var(--danger-ink); }
 
   .quick-grid {
     display: grid;
@@ -800,12 +921,14 @@
   .quick-stat {
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--r-lg);
     padding: 13px;
-    text-align: center;
+    box-shadow: var(--shadow);
   }
-  .qs-value { font-size: 22px; font-weight: 700; line-height: 1.1; }
-  .qs-label { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .qs-icon { font-size: 17px; display: block; margin-bottom: 3px; line-height: 1; }
+  .qs-value { font-size: 22px; font-weight: 800; line-height: 1.1; letter-spacing: -.4px; }
+  .qs-value small { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .qs-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .qs-value.accent { color: var(--accent); }
   .qs-value.good { color: var(--accent-2); }
   .qs-value.warn { color: var(--warn); }
@@ -895,9 +1018,9 @@
     transition: all .13s;
   }
   .chip.sel {
-    background: rgba(79, 140, 255, .16);
+    background: var(--accent-soft);
     border-color: var(--accent);
-    color: #cfe0ff;
+    color: var(--accent-ink);
   }
   .chip.wide { flex: 1 1 140px; text-align: center; }
 
@@ -915,7 +1038,7 @@
     text-align: center;
     transition: all .13s;
   }
-  .day-chip.sel { background: rgba(79,140,255,.16); border-color: var(--accent); color: #cfe0ff; }
+  .day-chip.sel { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
 
   .form-actions {
     display: flex;
@@ -1029,7 +1152,7 @@
     font-size: 12px;
     cursor: pointer;
   }
-  .log-actions button.danger { color: #ff9c87; border-color: rgba(224,83,58,.35); }
+  .log-actions button.danger { color: var(--danger-ink); border-color: var(--danger); }
 
   .log-filter { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
 
@@ -1084,11 +1207,11 @@
   .pr-trend.flat { color: var(--muted); }
 
   .heat-grid { display: flex; gap: 3px; flex-wrap: wrap; }
-  .heat-cell { width: 13px; height: 13px; border-radius: 3px; background: var(--panel-2); }
-  .heat-cell.l1 { background: #1d3d6b; }
-  .heat-cell.l2 { background: #2f5fa8; }
-  .heat-cell.l3 { background: #4f8cff; }
-  .heat-cell.l4 { background: #8ab4ff; }
+  .heat-cell { width: 13px; height: 13px; border-radius: 3px; background: var(--heat-0); }
+  .heat-cell.l1 { background: var(--heat-1); }
+  .heat-cell.l2 { background: var(--heat-2); }
+  .heat-cell.l3 { background: var(--heat-3); }
+  .heat-cell.l4 { background: var(--heat-4); }
 
   .muscle-bar { margin-bottom: 11px; }
   .mb-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 5px; }
@@ -1141,7 +1264,7 @@
     border-radius: 22px;
     font-size: 13px;
     font-weight: 500;
-    box-shadow: 0 8px 26px rgba(0,0,0,.45);
+    box-shadow: var(--shadow-pop);
     opacity: 0;
     pointer-events: none;
     transition: opacity .2s, transform .2s;
@@ -1159,9 +1282,12 @@
   .mb-track { position: relative; height: 12px; overflow: visible; }
   .mb-band {
     position: absolute; top: -2px; bottom: -2px;
-    background: rgba(230, 232, 236, .07);
-    border-left: 2px solid rgba(230, 232, 236, .55);
-    border-right: 2px solid rgba(230, 232, 236, .55);
+    background: var(--panel-3);
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    border-left: 2px solid var(--muted);
+    border-left: 2px solid color-mix(in srgb, var(--text) 45%, transparent);
+    border-right: 2px solid var(--muted);
+    border-right: 2px solid color-mix(in srgb, var(--text) 45%, transparent);
     border-radius: 2px;
     pointer-events: none;
   }
@@ -1169,9 +1295,9 @@
   .mb-fill.ok   { background: var(--accent-2); }
   .mb-fill.bajo { background: var(--warn); }
   .mb-fill.alto { background: var(--accent); }
-  .mb-fill.fuera { background: #3a3f4b; }
+  .mb-fill.fuera { background: var(--panel-3); }
   .form-card h3 .hint { font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: 0; text-transform: none; margin-left: 6px; }
-  .mezcla { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.02); }
+  .mezcla { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
   .mz-head { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
   .mz-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 4px 0; font-size: 14px; }
   .mz-row > span:first-child { flex: 1 1 110px; color: var(--muted); }
@@ -2155,9 +2281,13 @@ function computeExercise(sid, exId) {
   // contador de series registradas en la cabecera plegada
   const prog = document.getElementById(`prog-${sid}-${exId}`);
   if (prog) {
-    prog.textContent = `${filledCount}/${ex.sets}`;
+    prog.textContent = filledCount >= ex.sets ? `${filledCount}/${ex.sets} ✓` : `${filledCount}/${ex.sets}`;
     prog.className = "ex-progress" +
       (filledCount === 0 ? "" : filledCount >= ex.sets ? " done" : " partial");
+  }
+  const dots = document.getElementById(`dots-${sid}-${exId}`);
+  if (dots) {
+    dots.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("on", i < filledCount));
   }
 
   const ns = document.getElementById(`ns-${sid}-${exId}`);
@@ -2343,6 +2473,20 @@ function buildSummaryCard(s) {
   return el;
 }
 
+// "RIR 2" no le dice nada a quien empieza. Esto lo traduce a lo que hay que
+// notar en la serie, que es lo unico que el usuario puede juzgar en el momento.
+function rirTip(ex) {
+  const a = ex.rirMin, b = ex.rirMax;
+  const reps = ex.repsMin === ex.repsMax ? `${ex.repsMin}` : `${ex.repsMin}-${ex.repsMax}`;
+  if (a === 0 && b === 0) {
+    return `💪 Llega a <b>${reps} repeticiones</b> y para ahí: la última debe costarte de verdad, sin que te sobre ninguna.`;
+  }
+  const quedan = a === b ? `<b>${a}</b>` : `<b>${a} o ${b}</b>`;
+  const masTxt = b === 1 ? "una más" : "un par más";
+  return `💪 Para en <b>${reps} repeticiones</b> cuando aún te queden ${quedan} dentro` +
+         ` — deberías poder hacer ${masTxt}, pero no las hagas.`;
+}
+
 function buildExerciseCard(s, ex) {
   const el = document.createElement("div");
   el.className = "exercise"
@@ -2425,10 +2569,16 @@ function buildExerciseCard(s, ex) {
         <span class="ex-progress" id="prog-${s.id}-${ex.id}">0/${ex.sets}</span>
         <span class="next-weight-pill hidden" id="pill-${s.id}-${ex.id}"></span>
       </div>
-      <div class="ex-meta"><span>Series</span><span>${ex.sets}</span></div>
-      <div class="ex-meta"><span>Reps</span><span>${repsLabel}</span></div>
-      <div class="ex-meta"><span>RIR</span><span>${rirLabel}</span></div>
-      <div class="ex-meta"><span>Descanso</span><span>${escapeHtml(ex.rest)}</span></div>
+      <div class="ex-dots" id="dots-${s.id}-${ex.id}">${
+        Array.from({ length: ex.sets }, () => `<i class="dot"></i>`).join("")
+      }</div>
+      <div class="ex-specs">
+        <div class="spec"><b>${ex.sets}</b><span>${ex.sets === 1 ? "serie" : "series"}</span></div>
+        <div class="spec"><b>${repsLabel}</b><span>repeticiones</span></div>
+        <div class="spec"><b>${rirLabel}</b><span>de reserva</span></div>
+        <div class="spec"><b>${escapeHtml(ex.rest)}</b><span>descanso</span></div>
+      </div>
+      <div class="ex-tip">${rirTip(ex)}</div>
     `;
     header.querySelector(".media-btn").addEventListener("click", (e) => e.stopPropagation());
     header.addEventListener("click", () => toggleExercise(s.id, ex.id));
@@ -2719,6 +2869,28 @@ const OBJETIVOS = {
 };
 
 const MAX_OBJETIVOS = 2;
+
+// ---- piel clara / oscura ----
+const THEME_KEY = "rutina-torso-pierna-theme-v1";
+const TEMAS = { auto: "Según el móvil", light: "Claro", dark: "Oscuro" };
+
+function temaGuardado() {
+  try { return TEMAS[localStorage.getItem(THEME_KEY)] ? localStorage.getItem(THEME_KEY) : "auto"; }
+  catch (e) { return "auto"; }
+}
+
+function aplicarTema(pref) {
+  const oscuro = pref === "dark" || (pref === "auto" &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.setAttribute("data-theme", oscuro ? "dark" : "light");
+}
+
+function pickTema(pref) {
+  try { localStorage.setItem(THEME_KEY, pref); } catch (e) {}
+  aplicarTema(pref);
+  renderPerfil();
+  flash(pref === "auto" ? "Sigue el ajuste de tu móvil" : `Tema ${TEMAS[pref].toLowerCase()}`);
+}
 
 // El objetivo puede ser uno o dos. Los perfiles antiguos lo guardaban como
 // texto suelto, así que se acepta cualquiera de las dos formas.
@@ -3530,6 +3702,16 @@ function renderPerfil() {
       <p class="fc-help">Marca los rangos de repeticiones, el RIR y los descansos de todo el plan. Puedes <b>combinar dos</b>: el ejercicio principal se lleva el rango más pesado de los dos y los aislados el más ligero, que es como se entrena cuando quieres fuerza y músculo a la vez.</p>
       <div class="field">${chipRow("goal", OBJETIVOS, true, MAX_OBJETIVOS)}</div>
       ${mezclaResumenHtml(p)}
+    </div>
+
+    <div class="form-card">
+      <h3>Aspecto</h3>
+      <p class="fc-help">Por defecto la app sigue el ajuste de tu móvil: clara de día, oscura de noche. Puedes fijar una.</p>
+      <div class="field"><div class="chips">
+        ${Object.entries(TEMAS).map(([k, v]) =>
+          `<button type="button" class="chip wide${temaGuardado() === k ? " sel" : ""}" onclick="pickTema('${k}')">${v}</button>`
+        ).join("")}
+      </div></div>
     </div>
 
     <div class="form-card">
@@ -4389,6 +4571,25 @@ function renderStats() {
 // =========================================================
 // PANTALLA DE INICIO
 // =========================================================
+// Cuántos ejercicios de la sesión llevas apuntados, para el anillo de la portada
+function sessionProgress(s, asCount) {
+  const st = state[s.id] || {};
+  const hechos = s.exercises.filter(ex => {
+    const e = st[ex.id] || {};
+    return Object.keys(e).some(i => num(e[i]?.w) !== null && num(e[i]?.r) !== null);
+  }).length;
+  return asCount ? hechos : (s.exercises.length ? hechos / s.exercises.length : 0);
+}
+
+function ringHtml(frac, texto) {
+  const r = 26, c = 2 * Math.PI * r;
+  return `<div class="ring"><svg width="62" height="62" aria-hidden="true">
+      <circle cx="31" cy="31" r="${r}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="6"/>
+      <circle cx="31" cy="31" r="${r}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"
+        stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - Math.max(0, Math.min(1, frac)))).toFixed(1)}"/>
+    </svg><span class="ring-txt">${escapeHtml(texto)}</span></div>`;
+}
+
 function renderHome() {
   const greetEl = document.getElementById("hero-greet");
   const nameEl = document.getElementById("hero-name");
@@ -4397,22 +4598,26 @@ function renderHome() {
   if (!greetEl) return;
 
   const h = new Date().getHours();
-  greetEl.textContent = h < 6 ? "Buenas noches" : h < 13 ? "Buenos días" : h < 21 ? "Buenas tardes" : "Buenas noches";
-  nameEl.textContent = profile?.name ? profile.name : "¡A entrenar!";
+  const saludo = h < 6 ? "Buenas noches" : h < 13 ? "Buenos días" : h < 21 ? "Buenas tardes" : "Buenas noches";
+  greetEl.innerHTML = profile?.name ? `${saludo}, <b>${escapeHtml(profile.name)}</b>` : saludo;
+  nameEl.textContent = profileComplete(profile) ? "¿Listo para entrenar?" : "¡Vamos a empezar!";
   const fecha = new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
   dateEl.textContent = fecha.charAt(0).toUpperCase() + fecha.slice(1);
 
   const streak = weekStreak();
+  const hechos = workouts.length;
   streakEl.innerHTML = streak >= 1
-    ? `<div class="hero-streak">🔥 ${streak} ${streak === 1 ? "semana seguida entrenando" : "semanas seguidas entrenando"}</div>`
-    : "";
+    ? `<div class="hero-streak">🔥 <b>${streak} ${streak === 1 ? "semana" : "semanas"}</b> ${streak === 1 ? "seguida" : "seguidas"} sin fallar</div>`
+    : hechos > 0
+    ? `<div class="hero-streak">👏 <b>${hechos}</b> ${hechos === 1 ? "entreno guardado" : "entrenos guardados"} · sigue así</div>`
+    : `<div class="hero-streak">✨ Tu primer entreno te está esperando</div>`;
 
   // ---- tarjeta de hoy ----
   const todayEl = document.getElementById("home-today");
   if (!profileComplete(profile)) {
     todayEl.innerHTML = `
-      <div class="today-card" style="border-left-color:var(--warn)">
-        <div class="today-label">Primer paso</div>
+      <div class="today-card">
+        <div class="today-label">PRIMER PASO</div>
         <div class="today-name">Cuéntanos sobre ti</div>
         <div class="today-meta">Responde un cuestionario corto (edad, experiencia, días, material…) y la app te genera una rutina a medida. Tardas menos de un minuto.</div>
         <div class="today-actions">
@@ -4428,16 +4633,16 @@ function renderHome() {
     const nSets = s ? s.exercises.reduce((n, e) => n + e.sets, 0) : 0;
     const est = s ? estimateMinutes(s.exercises) : 0;
     todayEl.innerHTML = `
-      <div class="today-card"${hoyHecho.length ? ` style="border-left-color:var(--accent-2)"` : (esDia ? "" : ` style="border-left-color:#2a2f3a"`)}>
-        <div class="today-label">${hoyHecho.length ? "Ya has entrenado hoy · siguiente" : (esDia ? "Hoy toca" : "Próxima sesión")}</div>
+      <div class="today-card"${esDia || hoyHecho.length ? "" : ` style="background:linear-gradient(135deg,var(--panel-2),var(--panel));color:var(--text);box-shadow:var(--shadow);border:1px solid var(--border)"`}>
+        <div class="today-label">${hoyHecho.length ? "YA HAS ENTRENADO HOY · SIGUIENTE" : (esDia ? "HOY TOCA" : "PRÓXIMA SESIÓN")}</div>
         <div class="today-name">${s ? escapeHtml(s.name) : "Sin rutina"}</div>
         <div class="today-meta">
           ${s ? `${s.exercises.length} ejercicios · ${nSets} series · ~${est} min` : "Genera una rutina desde tu perfil."}
           ${hoyHecho.length ? `<br>✅ ${hoyHecho.map(w => escapeHtml(w.sessionName)).join(", ")} guardado${hoyHecho.length > 1 ? "s" : ""} hoy.` : (esDia ? "" : `<br>Hoy no es uno de tus días (${(profile.weekdays || []).map(i => DIAS_SEMANA[i]).join(", ") || "sin días fijados"}).`)}
         </div>
         <div class="today-actions">
-          <button class="btn-primary" onclick="goToSession('${s ? s.id : ""}')">🏋️ Empezar</button>
-          <button class="btn-ghost" onclick="showView('historial')">Ver historial</button>
+          <button class="btn-primary" onclick="goToSession('${s ? s.id : ""}')">▶ Empezar</button>
+          ${s ? ringHtml(sessionProgress(s), `${sessionProgress(s, true)}/${s.exercises.length}`) : ""}
         </div>
       </div>`;
   }
@@ -4448,10 +4653,10 @@ function renderHome() {
   const mes = workoutsSince(30);
   const volSemana = semana.reduce((n, w) => n + w.totalVolume, 0);
   statsEl.innerHTML = `
-    <div class="quick-stat"><div class="qs-value accent">${semana.length}${profile?.days ? `<span style="font-size:13px;color:var(--muted)">/${profile.days}</span>` : ""}</div><div class="qs-label">esta semana</div></div>
-    <div class="quick-stat"><div class="qs-value">${mes.length}</div><div class="qs-label">últimos 30 días</div></div>
-    <div class="quick-stat"><div class="qs-value good">${fmtVol(volSemana)}</div><div class="qs-label">volumen 7 días</div></div>
-    <div class="quick-stat"><div class="qs-value">${workouts.length}</div><div class="qs-label">entrenos totales</div></div>
+    <div class="quick-stat"><span class="qs-icon">📅</span><div class="qs-value accent">${semana.length}${profile?.days ? `<small>/${profile.days}</small>` : ""}</div><div class="qs-label">esta semana</div></div>
+    <div class="quick-stat"><span class="qs-icon">🏋️</span><div class="qs-value">${mes.length}</div><div class="qs-label">últimos 30 días</div></div>
+    <div class="quick-stat"><span class="qs-icon">⚡</span><div class="qs-value good">${fmtVol(volSemana)}</div><div class="qs-label">volumen 7 días</div></div>
+    <div class="quick-stat"><span class="qs-icon">🏆</span><div class="qs-value">${workouts.length}</div><div class="qs-label">entrenos totales</div></div>
   `;
 
   // ---- últimos entrenos ----
@@ -4536,6 +4741,12 @@ document.addEventListener("keydown", (e) => {
 });
 
 // Vista inicial: el cuestionario la primera vez, si no la última que usaste
+// si el móvil cambia de claro a oscuro con la app abierta, que la siga
+try {
+  window.matchMedia("(prefers-color-scheme: dark)")
+    .addEventListener("change", () => { if (temaGuardado() === "auto") aplicarTema("auto"); });
+} catch (e) {}
+
 let startView = profileComplete(profile) ? "home" : "perfil";
 try {
   const saved = localStorage.getItem(VIEW_KEY);
@@ -4548,7 +4759,7 @@ showView(startView);
 // =========================================================
 // Service Worker (PWA) + aviso de actualización
 // =========================================================
-const APP_VERSION = "v15";
+const APP_VERSION = "v16";
 document.getElementById("app-version").textContent =
   `Calculadora RIR ${APP_VERSION} · actualiza sola al abrir con conexión`;
 
