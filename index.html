@@ -1169,6 +1169,7 @@
   .mb-fill.ok   { background: var(--accent-2); }
   .mb-fill.bajo { background: var(--warn); }
   .mb-fill.alto { background: var(--accent); }
+  .mb-fill.fuera { background: #3a3f4b; }
   .mb-val small { color: var(--muted); font-weight: 400; }
   .mb-val.ok   { color: var(--accent-2); font-weight: 600; }
   .mb-val.bajo { color: var(--warn); font-weight: 600; }
@@ -2736,6 +2737,22 @@ const MUSCULOS = {
   gemelo: "Gemelo", core: "Core",
 };
 
+// Alcance del plan: qué parte del cuerpo entra en la rutina
+const ALCANCES = {
+  completo: { label: "Cuerpo completo", musculos: null, zonas: null },
+  torso:    { label: "Sólo torso",  musculos: ["pecho", "espalda", "hombro", "biceps", "triceps", "core"], zonas: ["pecho", "espalda", "hombro", "brazos", "core"] },
+  pierna:   { label: "Sólo pierna", musculos: ["cuadriceps", "isquios", "gluteo", "gemelo", "core"],       zonas: ["pierna", "gluteo", "core"] },
+};
+function alcanceDe(p) { return ALCANCES[p?.scope] || ALCANCES.completo; }
+function musculosEnFoco(p) { return alcanceDe(p).musculos || Object.keys(MUSCULOS); }
+function zonasEnFoco(p) {
+  const z = alcanceDe(p).zonas;
+  if (!z) return ZONAS;
+  const out = {};
+  z.forEach(k => { if (ZONAS[k]) out[k] = ZONAS[k]; });
+  return out;
+}
+
 const ZONA_MUSCULOS = {
   pecho: ["pecho"], espalda: ["espalda"], hombro: ["hombro"],
   brazos: ["biceps", "triceps"], pierna: ["cuadriceps", "isquios", "gemelo"],
@@ -2849,7 +2866,7 @@ function objetivosPorMusculo(p) {
   const base = volumenObjetivo(p);
   const focus = Array.isArray(p.focus) ? p.focus : [];
   const out = {};
-  Object.keys(MUSCULOS).forEach(m => {
+  musculosEnFoco(p).forEach(m => {
     const f = VOL_FACTOR[m] ?? 1;
     const boost = focus.some(z => (ZONA_MUSCULOS[z] || []).includes(m)) ? 1.25 : 1;
     out[m] = {
@@ -2975,13 +2992,14 @@ const ZONA_EXTRA = {
 };
 
 const PATRONES = {
-  full_a:   [["pecho_h","principal"],["espalda_v","principal"],["cuadriceps","principal"],["femoral","secundario"],["hombro_v","secundario"],["biceps","aislado"],["triceps","aislado"]],
-  full_b:   [["pecho_i","principal"],["espalda_h","principal"],["femoral","principal"],["cuadriceps","secundario"],["lateral","aislado"],["triceps","aislado"],["biceps","aislado"]],
+  full_a:   [["pecho_h","principal"],["espalda_v","principal"],["cuadriceps","principal"],["femoral","secundario"],["hombro_v","secundario"],["biceps","aislado"],["gemelo","aislado"],["core","aislado"]],
+  full_b:   [["pecho_i","principal"],["espalda_h","principal"],["femoral","principal"],["cuadriceps","secundario"],["lateral","aislado"],["triceps","aislado"],["gemelo","aislado"],["core","aislado"]],
   full_c:   [["hombro_v","principal"],["espalda_v","principal"],["cuadriceps","principal"],["pecho_h","secundario"],["gluteo","secundario"],["posterior","aislado"],["core","aislado"]],
   torso_a:  [["pecho_h","principal"],["espalda_v","principal"],["pecho_i","secundario"],["espalda_h","secundario"],["hombro_v","secundario"],["biceps","aislado"],["triceps","aislado"]],
   torso_b:  [["pecho_i","principal"],["espalda_h","principal"],["pecho_ap","secundario"],["espalda_v","secundario"],["lateral","aislado"],["triceps","aislado"],["biceps","aislado"]],
   pierna_a: [["cuadriceps","principal"],["femoral","secundario"],["cuadriceps","secundario"],["cuadriceps","aislado","iso"],["gemelo","aislado"],["core","aislado"]],
   pierna_b: [["femoral","principal"],["cuadriceps","secundario"],["gluteo","secundario"],["femoral","aislado","iso"],["gemelo","aislado"],["core","aislado"]],
+  pierna_c: [["gluteo","principal"],["cuadriceps","secundario"],["femoral","secundario"],["gluteo","aislado","iso"],["gemelo","aislado"],["core","aislado"]],
   empuje_a: [["pecho_h","principal"],["hombro_v","secundario"],["pecho_i","secundario"],["pecho_ap","aislado"],["lateral","aislado"],["triceps","aislado"]],
   empuje_b: [["hombro_v","principal"],["pecho_i","secundario"],["pecho_h","secundario"],["lateral","aislado"],["triceps","aislado"],["posterior","aislado"]],
   tiron_a:  [["espalda_v","principal"],["espalda_h","secundario"],["espalda_v","secundario"],["posterior","aislado"],["biceps","aislado"],["core","aislado"]],
@@ -2989,7 +3007,27 @@ const PATRONES = {
   brazos:   [["biceps","secundario"],["triceps","secundario"],["lateral","secundario"],["biceps","aislado"],["triceps","aislado"],["posterior","aislado"]],
 };
 
-function buildSplit(days, exp) {
+// Los planes de sólo torso o sólo pierna repiten patrones; la letra evita
+// que dos sesiones se llamen igual y la rotación de variantes cambia los ejercicios.
+function cicla(patrones, days, prefijo) {
+  const letras = "ABCDEF";
+  return Array.from({ length: days }, (_, i) => [
+    `${prefijo} ${letras[i]}`,
+    patrones[i % patrones.length],
+  ]);
+}
+
+function buildSplit(days, exp, scope) {
+  if (scope === "torso") {
+    if (days <= 2) return [["Torso A", "torso_a"], ["Torso B", "torso_b"]];
+    if (days === 3) return [["Empuje", "empuje_a"], ["Tirón", "tiron_a"], ["Torso", "torso_b"]];
+    if (days === 4) return [["Empuje A", "empuje_a"], ["Tirón A", "tiron_a"], ["Empuje B", "empuje_b"], ["Tirón B", "tiron_b"]];
+    if (days === 5) return [["Empuje A", "empuje_a"], ["Tirón A", "tiron_a"], ["Empuje B", "empuje_b"], ["Tirón B", "tiron_b"], ["Brazos y hombro", "brazos"]];
+    return [["Empuje A", "empuje_a"], ["Tirón A", "tiron_a"], ["Torso A", "torso_a"], ["Empuje B", "empuje_b"], ["Tirón B", "tiron_b"], ["Torso B", "torso_b"]];
+  }
+  if (scope === "pierna") {
+    return cicla(["pierna_a", "pierna_b", "pierna_c"], days, "Pierna");
+  }
   if (days <= 2) return [["Full body A", "full_a"], ["Full body B", "full_b"]];
   if (days === 3) {
     return exp === "novato" || exp === "principiante"
@@ -3001,7 +3039,19 @@ function buildSplit(days, exp) {
   return [["Empuje A", "empuje_a"], ["Tirón A", "tiron_a"], ["Pierna A", "pierna_a"], ["Empuje B", "empuje_b"], ["Tirón B", "tiron_b"], ["Pierna B", "pierna_b"]];
 }
 
-function splitName(days, exp) {
+function splitName(days, exp, scope) {
+  if (scope === "torso") {
+    if (days <= 2) return "Torso completo ×2";
+    if (days === 3) return "Empuje / Tirón / Torso";
+    if (days === 4) return "Empuje / Tirón ×2";
+    if (days === 5) return "Empuje / Tirón ×2 + brazos";
+    return "Empuje / Tirón / Torso ×2";
+  }
+  if (scope === "pierna") {
+    return days <= 2 ? "Pierna ×2 (cuádriceps / femoral)"
+         : days === 3 ? "Pierna ×3 (cuádriceps / femoral / glúteo)"
+         : `Pierna ×${days}, rotando cuádriceps, femoral y glúteo`;
+  }
   if (days <= 2) return "Full body ×2";
   if (days === 3) return (exp === "novato" || exp === "principiante") ? "Full body ×3" : "Torso / Pierna / Full body";
   if (days === 4) return "Torso / Pierna ×2";
@@ -3037,12 +3087,13 @@ function pickExercise(cat, lvl, variant, used, role, preferType) {
     ? [...list].sort((a, b) => b[1] - a[1])                                  // aislados: lo más específico
     : [...list].sort((a, b) => (RANGO_PRINCIPAL[b[0]] ?? 5) - (RANGO_PRINCIPAL[a[0]] ?? 5));
 
-  // Sin repetir dentro de la sesión: primero del tipo que toca, luego de todo
+  // Nunca se repite un ejercicio dentro de la misma sesión: primero del tipo
+  // que toca, luego de cualquier tipo, y si no queda ninguno libre se devuelve
+  // null para saltar el hueco en vez de duplicar.
   const libresPref = preferida.filter(e => !used.has(e[0]));
   const libresAny  = pool.filter(e => !used.has(e[0]));
-  const list = libresPref.length ? libresPref
-             : (libresAny.length ? libresAny
-             : (preferida.length ? preferida : pool));
+  const list = libresPref.length ? libresPref : libresAny;
+  if (!list.length) return null;
 
   const sorted = orden(list);
   const top = sorted.slice(0, Math.min(sorted.length, wantIso ? 3 : 2));
@@ -3093,8 +3144,10 @@ function generateRoutine(p) {
     aislado:    ESCALERA_DESCANSO.aislado[Math.min(step, 3)],
   });
 
-  const split  = buildSplit(p.days, p.experience);
-  const focus  = Array.isArray(p.focus) ? p.focus : [];
+  const alcance = alcanceDe(p);
+  const split   = buildSplit(p.days, p.experience, p.scope);
+  const zonasOk = Object.keys(zonasEnFoco(p));
+  const focus   = (Array.isArray(p.focus) ? p.focus : []).filter(z => zonasOk.includes(z));
   const notes  = [];
   const budget = +p.minutes || 60;
   const techo  = budget * 1.10;
@@ -3102,6 +3155,10 @@ function generateRoutine(p) {
 
   const sessions = split.map(([name, patKey], si) => {
     const pattern = [...(PATRONES[patKey] || PATRONES.full_a)];
+
+    // Los patrones de torso no llevan core; en un plan de sólo torso nadie
+    // más lo entrena, así que se añade.
+    if (p.scope === "torso" && !pattern.some(e => e[0] === "core")) pattern.push(["core", "aislado"]);
 
     // Prioridades del usuario: un aislado extra de la zona elegida
     focus.forEach(z => {
@@ -3122,7 +3179,7 @@ function generateRoutine(p) {
       return {
         id: newId("ex"),
         name: pick[0],
-        sets: setsFor[role],
+        sets: setsFor[role], baseSets: setsFor[role],
         repsMin: reMin, repsMax: reMax,
         rirMin: Math.min(riMin + rirBump, 4),
         rirMax: Math.min(riMax + rirBump, 4),
@@ -3190,44 +3247,69 @@ function generateRoutine(p) {
   const bloqueados = new Set();
   const MAX_SETS = 5, MIN_SETS = 2;
 
+  const sinArreglo = new Set();   // músculos que ya no se pueden recortar más
+  const sinSitio   = new Set();   // músculos a los que ya no cabe más trabajo
+  // El equilibrado mueve cada ejercicio como mucho 1 serie abajo y 2 arriba.
+  // Sin ese tope acaba moliendo todo el plan al mínimo persiguiendo un músculo
+  // que no puede entrar en banda (el hombro recibe 0,5 de cada press y cada remo).
+  const suelo       = ex => Math.max(MIN_SETS, (ex.baseSets || 3) - 1);
+  const techoSeries = ex => Math.min(MAX_SETS, (ex.baseSets || 3) + 2);
   for (let ronda = 0; ronda < 3; ronda++) {
-  // 1) Recortar donde se pase de la banda
-  for (let g = 0; g < 100; g++) {
+  // 1) Recortar donde se pase de la banda. Si el músculo más pasado no tiene
+  // de dónde quitar, se pasa al siguiente en vez de abandonar el equilibrado.
+  for (let g = 0; g < 200; g++) {
     const vol = volumenSemanal(sessions);
-    const sobra = Object.keys(MUSCULOS)
+    const sobran = Object.keys(objetivos)
       .filter(m => vol[m] - objetivos[m].max > 0.5)
-      .sort((a, b) => (vol[b] - objetivos[b].max) - (vol[a] - objetivos[a].max))[0];
-    if (!sobra) break;
-    let best = null;
-    sessions.forEach(s => s.exercises.forEach(ex => {
-      const mus = musculosDe(ex);
-      if (!mus || !mus[sobra] || ex.sets <= MIN_SETS) return;
-      // se quita antes de un aislado que de un básico
-      const peso = mus[sobra] * (ex.role === "aislado" ? 3 : ex.role === "secundario" ? 2 : 1);
-      if (!best || peso > best.peso) best = { ex, peso };
-    }));
-    if (!best) break;
-    best.ex.sets--;
+      .sort((a, b) => (vol[b] - objetivos[b].max) - (vol[a] - objetivos[a].max));
+    if (!sobran.length) break;
+    let hecho = false;
+    for (const sobra of sobran) {
+      if (sinArreglo.has(sobra)) continue;
+      let best = null;
+      sessions.forEach(s => s.exercises.forEach(ex => {
+        const mus = musculosDe(ex);
+        if (!mus || !(mus[sobra] >= 1) || ex.sets <= suelo(ex)) return;
+        // no se recorta si eso deja a otro músculo por debajo de su mínimo
+        const rompe = Object.keys(mus).some(m => objetivos[m] && m !== sobra && vol[m] - mus[m] < objetivos[m].min - 0.5);
+        if (rompe) return;
+        // se quita antes de un aislado que de un básico
+        const peso = mus[sobra] * (ex.role === "aislado" ? 3 : ex.role === "secundario" ? 2 : 1);
+        if (!best || peso > best.peso) best = { ex, peso };
+      }));
+      if (best) { best.ex.sets--; hecho = true; break; }
+      sinArreglo.add(sobra);
+    }
+    if (!hecho) break;
   }
 
   // 2) Añadir donde falte, mientras la sesión siga cabiendo en el tiempo
-  for (let g = 0; g < 100; g++) {
+  for (let g = 0; g < 200; g++) {
     const vol = volumenSemanal(sessions);
-    const falta = Object.keys(MUSCULOS)
+    const faltan = Object.keys(objetivos)
       .filter(m => objetivos[m].min - vol[m] > 0.5)
-      .sort((a, b) => (objetivos[b].min - vol[b]) - (objetivos[a].min - vol[a]))[0];
-    if (!falta) break;
-    let best = null;
-    sessions.forEach(s => s.exercises.forEach(ex => {
-      if (bloqueados.has(ex)) return;
-      const mus = musculosDe(ex);
-      if (!mus || !mus[falta] || ex.sets >= MAX_SETS) return;
-      const peso = mus[falta] / ex.sets;            // reparte antes de cargar un solo ejercicio
-      if (!best || peso > best.peso) best = { ex, s, peso };
-    }));
-    if (!best) break;
-    best.ex.sets++;
-    if (estimateMinutes(best.s.exercises) > techo) { best.ex.sets--; bloqueados.add(best.ex); }
+      .sort((a, b) => (objetivos[b].min - vol[b]) - (objetivos[a].min - vol[a]));
+    if (!faltan.length) break;
+    let hecho = false;
+    for (const falta of faltan) {
+      if (sinSitio.has(falta)) continue;
+      let best = null;
+      sessions.forEach(s => s.exercises.forEach(ex => {
+        if (bloqueados.has(ex)) return;
+        const mus = musculosDe(ex);
+        if (!mus || !mus[falta] || ex.sets >= techoSeries(ex)) return;
+        // no se añade si eso dispara a otro músculo por encima de su máximo
+        const rompe = Object.keys(mus).some(m => objetivos[m] && m !== falta && vol[m] + mus[m] > objetivos[m].max + 0.5);
+        if (rompe) return;
+        const peso = mus[falta] / ex.sets;          // reparte antes de cargar un solo ejercicio
+        if (!best || peso > best.peso) best = { ex, s, peso };
+      }));
+      if (!best) { sinSitio.add(falta); continue; }
+      best.ex.sets++;
+      if (estimateMinutes(best.s.exercises) > techo) { best.ex.sets--; bloqueados.add(best.ex); }
+      hecho = true; break;
+    }
+    if (!hecho) break;
   }
   }
 
@@ -3235,13 +3317,21 @@ function generateRoutine(p) {
 
   const volumen   = volumenSemanal(sessions);
   const frecuencia = frecuenciaSemanal(sessions);
-  const cortos = Object.keys(MUSCULOS).filter(m => objetivos[m].min - volumen[m] > 0.5);
+  const cortos = Object.keys(objetivos).filter(m => objetivos[m].min - volumen[m] > 0.5);
   if (cortos.length) {
     notes.push(`Con ${p.days} días de ${budget} min no se alcanza la banda recomendada en ${cortos.map(m => MUSCULOS[m].toLowerCase()).join(", ")}. Para llegar harían falta más minutos o un día más.`);
   }
 
+  const pasados = Object.keys(objetivos).filter(m => volumen[m] - objetivos[m].max > 2);
+  if (p.scope && p.scope !== "completo") {
+    if (pasados.length >= 3) {
+      notes.push(`Con ${p.days} días repartidos en ${alcance.label.toLowerCase()} el volumen se va muy por encima de la banda recomendada en ${pasados.map(m => MUSCULOS[m].toLowerCase()).join(", ")}. No hay forma de bajarlo sin quitar días: con ${p.scope === "pierna" ? "2-3" : "3-4"} cubrirías la banda entera.`);
+    }
+    notes.push(`Plan de ${alcance.label.toLowerCase()}: el resto del cuerpo no entra en el reparto de volumen ni en los avisos.`);
+  }
+
   return {
-    sessions, notes, volumen, objetivos, frecuencia,
+    sessions, notes, volumen, objetivos, frecuencia, alcance,
     banda: volumenObjetivo(p),
     generatedAt: new Date().toISOString(),
     fromProfile: true,
@@ -3269,7 +3359,7 @@ function defaultProfile() {
   return {
     name: "", age: null, sex: "", height: null, weight: null,
     experience: "", days: 4, weekdays: [1, 2, 4, 5], minutes: 60,
-    goal: "", equipment: "", focus: [], limits: "",
+    goal: "", equipment: "", scope: "completo", focus: [], limits: "",
   };
 }
 
@@ -3349,8 +3439,15 @@ function renderPerfil() {
     </div>
 
     <div class="form-card">
+      <h3>Qué parte del cuerpo</h3>
+      <p class="fc-help">Normalmente querrás <b>cuerpo completo</b>. Los planes parciales existen porque mucha gente entrena sólo torso en el gimnasio y la pierna la lleva aparte (bici, carrera, fútbol), o al revés. Si eliges uno, el resto del cuerpo deja de contar en el reparto de volumen.</p>
+      <div class="field">${chipRow("scope", ALCANCES, false)}</div>
+      ${p.scope && p.scope !== "completo" ? `<p class="fc-help" style="margin:0;color:var(--warn)">⚠️ Un plan parcial deja ${p.scope === "torso" ? "pierna y glúteo" : "pecho, espalda, hombro y brazos"} sin trabajo de fuerza. Es una decisión tuya, no una recomendación de la app.</p>` : ""}
+    </div>
+
+    <div class="form-card">
       <h3>Días y tiempo</h3>
-      <p class="fc-help">Con 2-3 días se trabaja a cuerpo completo; con 4, torso/pierna; con 6, empuje/tirón/pierna. El tiempo por sesión recorta o empareja ejercicios en superseries para que el entreno quepa de verdad.</p>
+      <p class="fc-help">${p.scope === "pierna" ? "Con 2-3 días de pierna cubres la banda semanal de sobra; más días reparten el mismo volumen en sesiones más cortas." : p.scope === "torso" ? "Con 2 días se entrena el torso entero cada vez; a partir de 4 se parte en empuje y tirón." : "Con 2-3 días se trabaja a cuerpo completo; con 4, torso/pierna; con 6, empuje/tirón/pierna."} El tiempo por sesión recorta o empareja ejercicios en superseries para que el entreno quepa de verdad.</p>
       <div class="field">
         <label>Días por semana</label>
         <div class="days-row">
@@ -3382,7 +3479,7 @@ function renderPerfil() {
       <p class="fc-help">Opcional. Cada zona marcada añade un ejercicio de aislamiento extra a las sesiones donde encaje.</p>
       <div class="field">
         <label>Zonas a priorizar <span class="hint">puedes marcar varias</span></label>
-        ${chipRow("focus", ZONAS, true)}
+        ${chipRow("focus", zonasEnFoco(p), true)}
       </div>
       <div class="field">
         <label>Lesiones o limitaciones <span class="hint">no filtra ejercicios automáticamente: es un recordatorio para ti al revisar el plan</span></label>
@@ -3452,11 +3549,19 @@ function fmtSets(v) {
 
 // Barras de volumen semanal por músculo con la banda recomendada marcada
 function volumeBarsHtml(vol, objetivos) {
-  const keys = Object.keys(MUSCULOS);
-  const escala = Math.max(...keys.map(m => Math.max(vol[m] || 0, objetivos[m].max)), 1) * 1.12;
+  // Los del alcance siempre; los de fuera sólo si de hecho los has entrenado
+  const keys = Object.keys(MUSCULOS).filter(m => objetivos[m] || (vol[m] || 0) > 0);
+  const escala = Math.max(...keys.map(m => Math.max(vol[m] || 0, objetivos[m] ? objetivos[m].max : 0)), 1) * 1.12;
   const pct = x => Math.max(0, Math.min(100, (x / escala) * 100));
   return keys.map(m => {
     const v = vol[m] || 0, o = objetivos[m];
+    if (!o) {
+      return `
+      <div class="muscle-bar">
+        <div class="mb-head"><span>${MUSCULOS[m]}</span><span class="mb-val"><small>fuera del plan</small> ${fmtSets(v)}</span></div>
+        <div class="mb-track"><div class="mb-fill fuera" style="width:${pct(v).toFixed(1)}%"></div></div>
+      </div>`;
+    }
     const estado = v < o.min - 0.5 ? "bajo" : (v > o.max + 0.5 ? "alto" : "ok");
     return `
       <div class="muscle-bar">
@@ -3484,14 +3589,14 @@ function planPreviewHtml() {
   const r = generateRoutine(p);
   const totalEx = r.sessions.reduce((n, s) => n + s.exercises.length, 0);
   const totalSets = r.sessions.reduce((n, s) => n + s.exercises.reduce((m, e) => m + e.sets, 0), 0);
-  const frecMedia = Object.keys(MUSCULOS).filter(m => r.frecuencia[m] > 0);
+  const frecMedia = Object.keys(r.objetivos).filter(m => r.frecuencia[m] > 0);
   const frecProm = frecMedia.length
     ? (frecMedia.reduce((n, m) => n + r.frecuencia[m], 0) / frecMedia.length).toFixed(1).replace(".", ",")
     : "0";
 
   return `
     <div class="pp-line" style="margin-bottom:10px">
-      <b>${splitName(p.days, p.experience)}</b> · ${r.sessions.length} sesiones ·
+      <b>${splitName(p.days, p.experience, p.scope)}</b> · ${r.sessions.length} sesiones ·
       ${totalEx} ejercicios · ${totalSets} series por semana
     </div>
     ${r.sessions.map(s => `
@@ -3576,7 +3681,8 @@ function profileSummaryHtml() {
   const items = [
     ["Objetivo", (OBJETIVOS[p.goal] || {}).label || "—"],
     ["Nivel", (EXPERIENCIA[p.experience] || {}).label || "—"],
-    ["Rutina", splitName(p.days, p.experience)],
+    ["Rutina", splitName(p.days, p.experience, p.scope)],
+    ["Alcance", alcanceDe(p).label],
     ["Sesión", `${p.minutes || 60} min`],
     ["Material", (MATERIAL[p.equipment] || {}).label || "—"],
     ["Días", (p.weekdays || []).length ? (p.weekdays || []).map(i => DIAS_SEMANA[i]).join(" · ") : `${p.days}/semana`],
@@ -4345,7 +4451,7 @@ showView(startView);
 // =========================================================
 // Service Worker (PWA) + aviso de actualización
 // =========================================================
-const APP_VERSION = "v13";
+const APP_VERSION = "v14";
 document.getElementById("app-version").textContent =
   `Calculadora RIR ${APP_VERSION} · actualiza sola al abrir con conexión`;
 
