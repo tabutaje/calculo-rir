@@ -1170,6 +1170,15 @@
   .mb-fill.bajo { background: var(--warn); }
   .mb-fill.alto { background: var(--accent); }
   .mb-fill.fuera { background: #3a3f4b; }
+  .form-card h3 .hint { font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: 0; text-transform: none; margin-left: 6px; }
+  .mezcla { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.02); }
+  .mz-head { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+  .mz-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 4px 0; font-size: 14px; }
+  .mz-row > span:first-child { flex: 1 1 110px; color: var(--muted); }
+  .mz-rir { font-size: 13px; color: var(--muted); }
+  .mz-row em { flex-basis: 100%; font-size: 12px; color: var(--muted); opacity: .8; font-style: normal; }
+  .mz-foot { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .mz-aviso { margin-top: 8px; font-size: 13px; color: var(--warn); }
   .mb-val small { color: var(--muted); font-weight: 400; }
   .mb-val.ok   { color: var(--accent-2); font-weight: 600; }
   .mb-val.bajo { color: var(--warn); font-weight: 600; }
@@ -2650,6 +2659,11 @@ const EVIDENCIA = [
 
 const DECISIONES = [
   {
+    k: "Cómo se combinan dos objetivos",
+    v: "El principal se lleva el rango más pesado de los dos elegidos, los aislados el más ligero, y gana el descanso más largo y el volumen más bajo.",
+    d: "Las piezas sí tienen respaldo: la fuerza depende de la carga y la hipertrofia no (Schoenfeld 2017), y las ganancias de fuerza son mayores en el ejercicio que se hace primero (Nunes 2021). Pero no hay ningún estudio que diga «si quieres fuerza y músculo, reparte así». La regla concreta es criterio del autor, y es lo que se hace en la práctica cuando se entrenan las dos cosas a la vez.",
+  },
+  {
     k: "Perder grasa no cambia el entrenamiento",
     v: "Si eliges perder grasa, los rangos y las cargas son los mismos que para ganar músculo; sólo baja un poco el volumen.",
     d: "El déficit lo pone la comida. Bajar los pesos y subir las repeticiones «para definir» no tiene respaldo: en déficit lo que interesa es mantener el estímulo de carga para conservar músculo, y recortar volumen porque la recuperación es peor. La app aplica eso, pero no hay un meta-análisis que fije la cifra exacta del recorte.",
@@ -2703,6 +2717,78 @@ const OBJETIVOS = {
   perdergrasa: { label: "Perder grasa",       reps: { principal: [5, 8],  secundario: [8, 12],  aislado: [12, 16] }, rir: { principal: [2, 2], secundario: [1, 2], aislado: [0, 1] }, restStep: 1, volFactor: 0.85 },
   salud:       { label: "Salud y mantenerme", reps: { principal: [8, 12], secundario: [10, 15], aislado: [12, 16] }, rir: { principal: [3, 3], secundario: [2, 3], aislado: [2, 2] }, restStep: 1, volFactor: 0.7 },
 };
+
+const MAX_OBJETIVOS = 2;
+
+// El objetivo puede ser uno o dos. Los perfiles antiguos lo guardaban como
+// texto suelto, así que se acepta cualquiera de las dos formas.
+function objetivosDe(p) {
+  const raw = p && p.goal;
+  const arr = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+  return arr.filter(k => OBJETIVOS[k]).slice(0, MAX_OBJETIVOS);
+}
+
+// Combinar dos objetivos = ondular dentro de la sesión. El principal se lleva
+// el rango más pesado de los elegidos y los aislados el más ligero, porque la
+// fuerza sí depende de la carga y la hipertrofia no (Schoenfeld 2017), y las
+// ganancias de fuerza son mayores en lo que se hace primero (Nunes 2021).
+// Cada rol conserva el RIR del objetivo del que sale su rango, para no mezclar
+// repeticiones de uno con proximidad al fallo de otro.
+function mezclaObjetivos(keys) {
+  const cfgs = keys.map(k => OBJETIVOS[k]).filter(Boolean);
+  if (!cfgs.length) return OBJETIVOS.hipertrofia;
+  if (cfgs.length === 1) return cfgs[0];
+
+  const pesado = cfgs.reduce((a, b) => (b.reps.principal[0] < a.reps.principal[0] ? b : a));
+  const ligero = cfgs.reduce((a, b) => (b.reps.aislado[1]   > a.reps.aislado[1]   ? b : a));
+  // el secundario va al que no se llevó el principal, para que la sesión ondule
+  const medio = cfgs.find(c => c !== pesado) || pesado;
+
+  const fuente = { principal: pesado, secundario: medio, aislado: ligero };
+  const reps = {}, rir = {};
+  ["principal", "secundario", "aislado"].forEach(r => {
+    reps[r] = fuente[r].reps[r];
+    rir[r]  = fuente[r].rir[r];
+  });
+  return {
+    label: cfgs.map(c => c.label).join(" + "),
+    reps, rir,
+    restStep:  Math.min(...cfgs.map(c => c.restStep)),   // gana el descanso más largo
+    volFactor: Math.min(...cfgs.map(c => c.volFactor)),  // gana el límite de recuperación más estricto
+    fuente,
+  };
+}
+
+// Qué sale exactamente de la combinación elegida, en el propio formulario
+function mezclaResumenHtml(p) {
+  const ks = objetivosDe(p);
+  if (ks.length < 2) return "";
+  const m = mezclaObjetivos(ks);
+  const fila = (rol, etiqueta) => {
+    const [a, b] = m.reps[rol], [x, y] = m.rir[rol];
+    return `<div class="mz-row"><span>${etiqueta}</span><b>${a}-${b} reps</b><span class="mz-rir">RIR ${x === y ? x : x + "-" + y}</span><em>${escapeHtml(m.fuente[rol].label)}</em></div>`;
+  };
+  const set = new Set(ks);
+  const aviso = set.has("hipertrofia") && set.has("perdergrasa")
+      ? "Ganar músculo y perder grasa a la vez es justo lo que llamamos <b>recomposición</b>: te saldrá el mismo plan que eligiendo esa opción sola."
+    : set.has("salud") && (set.has("fuerza") || set.has("hipertrofia"))
+      ? "«Salud y mantenerme» trabaja lejos del fallo a propósito. Combinada con fuerza o músculo, el plan se queda a medio camino de los dos."
+    : "";
+  return `
+    <div class="mezcla">
+      <div class="mz-head">Así queda tu plan</div>
+      ${fila("principal", "Ejercicio principal")}
+      ${fila("secundario", "Secundarios")}
+      ${fila("aislado", "Aislados")}
+      <div class="mz-foot">Descansos: los del objetivo que más necesita · Volumen: el límite más estricto de los dos.</div>
+      ${aviso ? `<div class="mz-aviso">${aviso}</div>` : ""}
+    </div>`;
+}
+
+function objetivoLabel(p) {
+  const ks = objetivosDe(p);
+  return ks.length ? ks.map(k => OBJETIVOS[k].label).join(" + ") : "—";
+}
 
 // Escalera de descansos. El suelo son 60 s (Singer 2024: por debajo se paga
 // en hipertrofia) y 2 min en el ejercicio principal (ACSM 2009).
@@ -2855,7 +2941,7 @@ function frecuenciaSemanal(sessions) {
 
 function volumenObjetivo(p) {
   let [min, max] = VOLUMEN_EXP[p.experience] || VOLUMEN_EXP.inter;
-  const gf = (OBJETIVOS[p.goal] || OBJETIVOS.hipertrofia).volFactor;
+  const gf = mezclaObjetivos(objetivosDe(p)).volFactor;
   max = Math.max(min + 2, Math.round(max * gf));
   min = Math.round(min * gf);
   if ((+p.age || 30) >= 60) { max = Math.max(min + 2, Math.round(max * 0.85)); }
@@ -3130,7 +3216,7 @@ function estimateMinutes(exercises) {
 
 function generateRoutine(p) {
   const expCfg  = EXPERIENCIA[p.experience] || EXPERIENCIA.inter;
-  const goalCfg = OBJETIVOS[p.goal] || OBJETIVOS.hipertrofia;
+  const goalCfg = mezclaObjetivos(objetivosDe(p));
   const lvl     = (MATERIAL[p.equipment] || MATERIAL.gym).lvl;
   const mayor   = (+p.age || 30) >= 60;
   const rirBump = expCfg.rirBump + (mayor ? 1 : 0);
@@ -3228,12 +3314,14 @@ function generateRoutine(p) {
     }
     if (cut) notes.push(`${name}: ${cut} ${cut === 1 ? "ejercicio recortado" : "ejercicios recortados"} por tiempo.`);
 
-    const esFuerza = p.goal === "fuerza";
+    const gs = objetivosDe(p);
+    const conFuerza = gs.includes("fuerza");
+    const mixta = conFuerza && gs.length > 1;
     return {
       id: newId("s"),
       name,
-      tag: esFuerza ? "Fuerza" : "Hipertrofia",
-      tagClass: esFuerza ? "fuerza" : "hipertrofia",
+      tag: mixta ? "Fuerza + músculo" : conFuerza ? "Fuerza" : "Hipertrofia",
+      tagClass: conFuerza ? "fuerza" : "hipertrofia",
       exercises,
     };
   });
@@ -3349,7 +3437,11 @@ function loadProfile() {
     const raw = localStorage.getItem(PROFILE_KEY);
     if (raw) {
       const p = JSON.parse(raw);
-      if (p && typeof p === "object") return p;
+      if (p && typeof p === "object") {
+        // perfiles de v14 y anteriores guardaban el objetivo como texto suelto
+        if (typeof p.goal === "string") p.goal = p.goal ? [p.goal] : [];
+        return p;
+      }
     }
   } catch (e) { console.warn("loadProfile:", e); }
   return null;
@@ -3359,12 +3451,12 @@ function defaultProfile() {
   return {
     name: "", age: null, sex: "", height: null, weight: null,
     experience: "", days: 4, weekdays: [1, 2, 4, 5], minutes: 60,
-    goal: "", equipment: "", scope: "completo", focus: [], limits: "",
+    goal: [], equipment: "", scope: "completo", focus: [], limits: "",
   };
 }
 
 function profileComplete(p) {
-  return !!(p && p.experience && p.goal && p.equipment && p.days);
+  return !!(p && p.experience && objetivosDe(p).length && p.equipment && p.days);
 }
 
 // ---------- formulario ----------
@@ -3375,10 +3467,11 @@ function renderPerfil() {
   const p = draftProfile;
   const esNuevo = !profileComplete(profile);
 
-  const chipRow = (field, opts, multi) => `<div class="chips">` + Object.entries(opts).map(([k, v]) => {
-    const sel = multi ? (p[field] || []).includes(k) : p[field] === k;
+  const chipRow = (field, opts, multi, max) => `<div class="chips">` + Object.entries(opts).map(([k, v]) => {
+    const cur = p[field];
+    const sel = multi ? (Array.isArray(cur) ? cur : (cur ? [cur] : [])).includes(k) : cur === k;
     const label = typeof v === "string" ? v : v.label;
-    return `<button type="button" class="chip wide${sel ? " sel" : ""}" onclick="pickField('${field}','${k}',${!!multi})">${escapeHtml(label)}</button>`;
+    return `<button type="button" class="chip wide${sel ? " sel" : ""}" onclick="pickField('${field}','${k}',${!!multi},${max || 0})">${escapeHtml(label)}</button>`;
   }).join("") + `</div>`;
 
   body.innerHTML = `
@@ -3433,9 +3526,10 @@ function renderPerfil() {
     </div>
 
     <div class="form-card">
-      <h3>Tu objetivo</h3>
-      <p class="fc-help">Marca los rangos de repeticiones, el RIR y los descansos de todo el plan.</p>
-      <div class="field">${chipRow("goal", OBJETIVOS, false)}</div>
+      <h3>Tu objetivo <span class="hint">uno o dos</span></h3>
+      <p class="fc-help">Marca los rangos de repeticiones, el RIR y los descansos de todo el plan. Puedes <b>combinar dos</b>: el ejercicio principal se lleva el rango más pesado de los dos y los aislados el más ligero, que es como se entrena cuando quieres fuerza y músculo a la vez.</p>
+      <div class="field">${chipRow("goal", OBJETIVOS, true, MAX_OBJETIVOS)}</div>
+      ${mezclaResumenHtml(p)}
     </div>
 
     <div class="form-card">
@@ -3518,11 +3612,14 @@ function readProfileInputs() {
   if (g("f-limits")) p.limits = g("f-limits").value;
 }
 
-function pickField(field, value, multi) {
+function pickField(field, value, multi, max) {
   readProfileInputs();
   if (multi) {
-    const arr = draftProfile[field] || [];
-    draftProfile[field] = arr.includes(value) ? arr.filter(v => v !== value) : [...arr, value];
+    const arr = Array.isArray(draftProfile[field]) ? draftProfile[field]
+              : (draftProfile[field] ? [draftProfile[field]] : []);
+    let next = arr.includes(value) ? arr.filter(v => v !== value) : [...arr, value];
+    if (max && next.length > max) next = next.slice(next.length - max);  // cae el más antiguo
+    draftProfile[field] = next;
   } else {
     draftProfile[field] = value;
   }
@@ -3582,7 +3679,7 @@ function planPreviewHtml() {
   if (!profileComplete(p)) {
     const falta = [];
     if (!p.experience) falta.push("tu experiencia");
-    if (!p.goal) falta.push("tu objetivo");
+    if (!objetivosDe(p).length) falta.push("tu objetivo");
     if (!p.equipment) falta.push("el material");
     return `<div class="pp-line">Marca ${falta.join(", ")} para ver el plan.</div>`;
   }
@@ -3679,7 +3776,7 @@ function profileSummaryHtml() {
   const p = profile;
   if (!p) return "";
   const items = [
-    ["Objetivo", (OBJETIVOS[p.goal] || {}).label || "—"],
+    ["Objetivo", objetivoLabel(p)],
     ["Nivel", (EXPERIENCIA[p.experience] || {}).label || "—"],
     ["Rutina", splitName(p.days, p.experience, p.scope)],
     ["Alcance", alcanceDe(p).label],
@@ -4451,7 +4548,7 @@ showView(startView);
 // =========================================================
 // Service Worker (PWA) + aviso de actualización
 // =========================================================
-const APP_VERSION = "v14";
+const APP_VERSION = "v15";
 document.getElementById("app-version").textContent =
   `Calculadora RIR ${APP_VERSION} · actualiza sola al abrir con conexión`;
 
