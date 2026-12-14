@@ -1155,6 +1155,76 @@
     .field-row { grid-template-columns: 1fr; }
     .hero-name { font-size: 22px; }
   }
+  /* Volumen semanal por músculo */
+  .mb-track { position: relative; height: 12px; overflow: visible; }
+  .mb-band {
+    position: absolute; top: -2px; bottom: -2px;
+    background: rgba(230, 232, 236, .07);
+    border-left: 2px solid rgba(230, 232, 236, .55);
+    border-right: 2px solid rgba(230, 232, 236, .55);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+  .mb-fill { position: absolute; top: 0; bottom: 0; left: 0; height: 100%; border-radius: 4px; }
+  .mb-fill.ok   { background: var(--accent-2); }
+  .mb-fill.bajo { background: var(--warn); }
+  .mb-fill.alto { background: var(--accent); }
+  .mb-val small { color: var(--muted); font-weight: 400; }
+  .mb-val.ok   { color: var(--accent-2); font-weight: 600; }
+  .mb-val.bajo { color: var(--warn); font-weight: 600; }
+  .mb-val.alto { color: var(--accent); font-weight: 600; }
+
+  .pp-vol {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .pp-vol-head {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .pp-vol-head small {
+    display: block;
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 11.5px;
+    margin-top: 2px;
+  }
+
+  /* Fichas de evidencia */
+  .ev-group { margin-bottom: 10px; }
+  .ev-group > summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 12px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    list-style: none;
+  }
+  .ev-group > summary::-webkit-details-marker { display: none; }
+  .ev-group > summary::before { content: "▸ "; color: var(--muted); }
+  .ev-group[open] > summary::before { content: "▾ "; }
+  .ev-item {
+    border-left: 2px solid var(--accent);
+    padding: 11px 0 11px 13px;
+    margin: 12px 0 12px 6px;
+  }
+  .ev-k { font-size: 13.5px; font-weight: 700; }
+  .ev-v { font-size: 13px; color: var(--text); margin-top: 3px; }
+  .ev-d { font-size: 12.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .ev-f {
+    display: inline-block;
+    font-size: 11.5px;
+    color: var(--accent);
+    margin-top: 8px;
+    text-decoration: none;
+    line-height: 1.45;
+  }
+  .ev-f:hover { text-decoration: underline; }
+  .ev-f.sin { color: var(--warn); }
 </style>
 </head>
 <body>
@@ -1282,7 +1352,8 @@
     <p><b>Referencia técnica:</b> cada ejercicio lleva un botón <b>🎥</b> que abre una búsqueda de su técnica en YouTube. Si prefieres fijar un vídeo concreto, pega su URL en el campo <b>Enlace vídeo</b> del modo edición y el botón irá directo a él (se pone en verde cuando tiene enlace propio). No se incrustan vídeos dentro de la app para no romper el funcionamiento sin conexión.</p>
     <p><b>Exportar / importar:</b> <b>⬇️ Exportar</b> descarga un JSON con tu rutina, tus registros en curso, tu perfil y todo el historial de entrenos (útil como copia de seguridad o para pasar entre móvil y ordenador). <b>⬆️ Importar</b> lo restaura. <b>🔄 Rutina PDF</b> vuelve a la rutina original del documento.</p>
     <p><b>Guardar el entreno:</b> al terminar pulsa <b>✅ Guardar entreno</b>. Se archiva una copia con la fecha, las series, el volumen y tu mejor e1RM de cada ejercicio, y a partir de ahí alimenta el <b>Historial</b> y el <b>Progreso</b>. Lo que queda escrito en esta pestaña es tu hoja de trabajo: sigue ahí para que el cálculo de la próxima sesión funcione, y lo sobrescribes la próxima vez que hagas este entreno.</p>
-    <p><b>Tu perfil:</b> en <b>⚙️ Perfil</b> respondes un cuestionario corto (edad, experiencia, objetivo, días, minutos por sesión y material) y la app te genera una rutina completa adaptada: elige el reparto (full body, torso/pierna o empuje/tirón/pierna según los días), el volumen de series por nivel, los rangos de reps y RIR por objetivo, y sólo ejercicios que puedas hacer con tu material. Si el entreno no cabe en tus minutos, empareja aislados en superseries y recorta por el final.</p>
+    <p><b>Tu perfil:</b> en <b>⚙️ Perfil</b> respondes un cuestionario corto (edad, experiencia, objetivo, días, minutos por sesión y material) y la app te genera una rutina completa adaptada: elige el reparto (full body, torso/pierna o empuje/tirón/pierna según los días), cuadra el <b>volumen semanal por músculo</b> dentro de la banda recomendada para tu nivel, fija reps y RIR según tu objetivo, y sólo usa ejercicios que puedas hacer con tu material. Si el entreno no cabe en tus minutos, acorta descansos (con suelo de 60 s), empareja aislados en superseries y recorta por el final — y te dice a qué músculos no llega.</p>
+    <p><b>De dónde salen los números:</b> series semanales, repeticiones, RIR, descansos y orden de ejercicios están tomados de meta-análisis y posicionamientos publicados. Tienes la lista completa con enlaces en <b>⚙️ Perfil → En qué se basa esto</b>, separada en dos bloques: lo que tiene respaldo en la literatura y lo que es decisión de diseño sin una cifra que lo respalde.</p>
     <p><b>RIR</b> = repeticiones en reserva (las que te quedarían antes del fallo).</p>
   </details>
 </div>
@@ -2461,6 +2532,149 @@ let draftProfile = null; // perfil en edición dentro del formulario
 
 const DIAS_SEMANA = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
+// =========================================================
+// BASE CIENTÍFICA
+// Cada parámetro de abajo está trazado a la literatura recogida en
+// EVIDENCIA (visible en Perfil → "En qué se basa esto"). Donde la
+// literatura no da una cifra, se marca como decisión de diseño en
+// DECISIONES en vez de inventar un respaldo.
+// =========================================================
+const EVIDENCIA = [
+  {
+    k: "Volumen semanal por músculo",
+    v: "12-20 series fraccionadas por grupo y semana en personas entrenadas; se reparte en 2 sesiones.",
+    f: "Baz-Valle et al. (2022). A Systematic Review of the Effects of Different Resistance Training Volumes on Muscle Hypertrophy. J Hum Kinet 81:199-210.",
+    d: "Entre volumen moderado (12-20) y alto (>20 series/semana) no hubo diferencias en cuádriceps ni bíceps. El tríceps sí pareció responder por encima de 20.",
+    u: "https://jhk.termedia.pl/A-Systematic-Review-of-the-Effects-of-Different-Resistance-Training-Volumes-on-Muscle,158681,0,2.html",
+  },
+  {
+    k: "Dosis-respuesta del volumen",
+    v: "Más series semanales = más crecimiento, de forma gradual y no escalonada.",
+    f: "Schoenfeld, Ogborn & Krieger (2017). Dose-response relationship between weekly resistance training volume and increases in muscle mass. J Sports Sci 35(11):1073-1082.",
+    d: "Como variable continua el efecto fue significativo (p = 0,002): cada serie semanal extra supuso un tamaño del efecto de +0,023, equivalente a +0,37% de ganancia. Las categorías (<5 / 5-9 / 10+ series) sólo alcanzaron tendencia (p = 0,074), así que no hay un umbral mágico en 10 series.",
+    u: "https://doi.org/10.1080/02640414.2016.1210197",
+  },
+  {
+    k: "Rendimientos decrecientes",
+    v: "El volumen sigue sumando, pero cada serie extra aporta menos que la anterior.",
+    f: "Pelland, Remmert, Robinson, Hinson & Zourdos (2026). The Resistance Training Dose-Response: Meta-Regressions Exploring the Effects of Weekly Volume and Frequency. Sports Med 56(2):481-505.",
+    d: "Meta-regresión con volumen «fraccionado» (serie directa = 1, indirecta = 0,5), que es el criterio de conteo que usa esta app. Artículo de pago: sólo se ha podido leer la ficha, así que se cita por la dirección del hallazgo, no por cifras concretas.",
+    u: "https://doi.org/10.1007/s40279-025-02344-w",
+  },
+  {
+    k: "Frecuencia por músculo",
+    v: "Lo que manda es el volumen semanal. La frecuencia sólo sirve para repartirlo.",
+    f: "Schoenfeld, Grgic & Krieger (2019). How many times per week should a muscle be trained to maximize muscle hypertrophy? J Sports Sci 37(11):1286-1295.",
+    d: "Con el volumen igualado, entrenar un músculo 1, 2, 3 o 4+ días por semana dio una hipertrofia similar. La app apunta a 2 sesiones por músculo porque reparte mejor las series en cada sesión, no porque 2 sea superior a 1.",
+    u: "https://pubmed.ncbi.nlm.nih.gov/30558493/",
+  },
+  {
+    k: "Días de entrenamiento",
+    v: "2-3 días/semana principiante · 3-4 intermedio · 4-5 avanzado.",
+    f: "American College of Sports Medicine (2009). Progression Models in Resistance Training for Healthy Adults. Med Sci Sports Exerc 41(3):687-708.",
+    d: "La app no te obliga: si eliges menos días concentra el volumen en sesiones de cuerpo completo, y si eliges más lo reparte.",
+    u: "https://pubmed.ncbi.nlm.nih.gov/19204579/",
+  },
+  {
+    k: "Carga para fuerza",
+    v: "Rangos bajos de repeticiones (4-6) en el ejercicio principal.",
+    f: "Schoenfeld, Grgic, Ogborn & Krieger (2017). Strength and Hypertrophy Adaptations Between Low- vs. High-Load Resistance Training. J Strength Cond Res 31(12):3508-3523.",
+    d: "Las ganancias de 1RM fueron significativamente mayores con carga alta (>60% 1RM) que con carga baja (≤60% 1RM), aunque ambas se llevaran al fallo. La ACSM sitúa el trabajo de fuerza avanzado en 80-100% del 1RM.",
+    u: "https://doi.org/10.1519/JSC.0000000000002200",
+  },
+  {
+    k: "Carga para hipertrofia",
+    v: "El rango amplio vale: 5-8 en básicos, 8-12 en secundarios, 12-16 en aislados.",
+    f: "Schoenfeld, Grgic, Ogborn & Krieger (2017), ibíd.; Schoenfeld et al. (2016). Muscular adaptations in low- versus high-load resistance training. Eur J Sport Sci 16(1):1-10.",
+    d: "La hipertrofia fue similar entre cargas bajas y altas cuando las series se llevan cerca del fallo. Por eso la app no te encierra en 8-12: lo que importa es el esfuerzo, no el número exacto de repeticiones.",
+    u: "https://onlinelibrary.wiley.com/doi/10.1080/17461391.2014.989922",
+  },
+  {
+    k: "Proximidad al fallo (RIR)",
+    v: "Aislados a RIR 0-2, secundarios 1-2, básicos 2-3.",
+    f: "Refalo, Helms, Trexler, Hamilton & Fyfe (2023). Influence of Resistance Training Proximity-to-Failure on Skeletal Muscle Hypertrophy. Sports Med 53:649-665. · Robinson et al. (2024), meta-regresión de dosis-respuesta.",
+    d: "La hipertrofia mejora cuanto más cerca del fallo termina la serie, mientras que la fuerza es relativamente insensible al RIR. De ahí que la app apriete los aislados (coste de fatiga bajo) y deje margen en los básicos pesados.",
+    u: "https://pubmed.ncbi.nlm.nih.gov/36334240/",
+  },
+  {
+    k: "Fallo muscular",
+    v: "No hace falta llegar al fallo.",
+    f: "Refalo, Remmert, Helms, Trexler, Hamilton & Fyfe (2024). Similar muscle hypertrophy following eight weeks of resistance training to momentary muscular failure or with repetitions-in-reserve. J Sports Sci 42(1).",
+    d: "Ensayo intra-sujeto en personas entrenadas: el crecimiento del cuádriceps fue similar entrenando al fallo o dejando 1-2 repeticiones en recámara.",
+    u: "https://www.tandfonline.com/doi/full/10.1080/02640414.2024.2321021",
+  },
+  {
+    k: "Descanso entre series",
+    v: "Nunca por debajo de 60 s. Aislados 60-90 s, secundarios 90-120 s.",
+    f: "Singer, Wolf, … Schoenfeld (2024). Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy. Front Sports Act Living 6:1429789.",
+    d: "Hubo un «beneficio hipertrófico pequeño» al descansar más de 60 s, y no se detectaron diferencias apreciables descansando más de 90 s. Por eso la app recorta descansos para que quepa el entreno, pero se planta en 60 s.",
+    u: "https://doi.org/10.3389/fspor.2024.1429789",
+  },
+  {
+    k: "Descanso en los básicos",
+    v: "2-3 min en el primer ejercicio, y nunca menos de 2 min.",
+    f: "American College of Sports Medicine (2009), ibíd.",
+    d: "La ACSM recomienda al menos 2-3 min en los ejercicios principales pesados, en todos los niveles.",
+    u: "https://pubmed.ncbi.nlm.nih.gov/19204579/",
+  },
+  {
+    k: "Orden de los ejercicios",
+    v: "Lo pesado y multiarticular primero.",
+    f: "Nunes, Grgic, Cunha, Ribeiro, Schoenfeld, de Salles & Cyrino (2021). What influence does resistance exercise order have on muscular strength gains and muscle hypertrophy? Eur J Sport Sci 21(2):149-157.",
+    d: "La fuerza mejora más en los ejercicios que se hacen al principio de la sesión; para la hipertrofia no se encontró efecto del orden. Lo que pongas primero es lo que más progresa.",
+    u: "https://doi.org/10.1080/17461391.2020.1733672",
+  },
+  {
+    k: "Cómo subir el peso",
+    v: "Doble progresión: sube de escalón cuando superas el tope del rango.",
+    f: "American College of Sports Medicine (2009), ibíd.",
+    d: "La recomendación literal es subir un 2-10% la carga cuando puedes hacer 1-2 repeticiones por encima del objetivo. Los incrementos de la app (1,25 kg en aislados, 2,5 kg en básicos, 5 kg en prensa y hack) caen en ese 2-10% para cargas habituales.",
+    u: "https://pubmed.ncbi.nlm.nih.gov/19204579/",
+  },
+  {
+    k: "Estimación del 1RM",
+    v: "Fórmula de Epley sobre repeticiones hasta el fallo (reps + RIR).",
+    f: "Epley, B. (1985). Poundage Chart. Boyd Epley Workout. Lincoln, NE: Body Enterprises.",
+    d: "1RM ≈ peso × (1 + repeticiones/30). Es una estimación: pierde precisión por encima de ~10 repeticiones y depende de que tu RIR sea honesto.",
+    u: "https://en.wikipedia.org/wiki/One-repetition_maximum",
+  },
+  {
+    k: "A partir de 60 años",
+    v: "Menos series en los básicos y un punto más de RIR.",
+    f: "Fragala et al. (2019). Resistance Training for Older Adults: Position Statement From the National Strength and Conditioning Association. J Strength Cond Res 33(8):2019-2052.",
+    d: "Recomienda 2-3 series de 1-2 ejercicios multiarticulares por grupo muscular grande, al 70-85% del 1RM, 2-3 días por semana. Artículo de pago: no se ha podido leer entero, se cita por su resumen.",
+    u: "https://pubmed.ncbi.nlm.nih.gov/31343601/",
+  },
+];
+
+const DECISIONES = [
+  {
+    k: "Perder grasa no cambia el entrenamiento",
+    v: "Si eliges perder grasa, los rangos y las cargas son los mismos que para ganar músculo; sólo baja un poco el volumen.",
+    d: "El déficit lo pone la comida. Bajar los pesos y subir las repeticiones «para definir» no tiene respaldo: en déficit lo que interesa es mantener el estímulo de carga para conservar músculo, y recortar volumen porque la recuperación es peor. La app aplica eso, pero no hay un meta-análisis que fije la cifra exacta del recorte.",
+  },
+  {
+    k: "Gemelo y core",
+    v: "Se les asigna una banda de volumen más baja que al resto.",
+    d: "La literatura de dosis-respuesta está hecha sobre cuádriceps, bíceps, tríceps y medidas globales. Para gemelo y core no hay datos equivalentes, así que la app usa una banda reducida en vez de extrapolar.",
+  },
+  {
+    k: "Rangos de 3-4 repeticiones de ancho",
+    v: "5-8, 8-12, 12-16 en vez de rangos muy amplios.",
+    d: "La evidencia admite rangos mucho más anchos, pero la doble progresión necesita un tope alcanzable: con un 12-20 tardarías meses en subir de peso. El ancho es una decisión de usabilidad, no un hallazgo.",
+  },
+  {
+    k: "Estimación del tiempo de sesión",
+    v: "30 s de trabajo por serie, descanso declarado, 20 s de transición en superserie y 6 min de calentamiento.",
+    d: "Son valores de taller, no medidos en un estudio. Sirven para que el plan quepa en tus minutos; ajústalos mentalmente si tu ritmo es otro.",
+  },
+  {
+    k: "Selección de ejercicios",
+    v: "Los básicos con barra se priorizan como primer ejercicio y las máquinas como accesorio.",
+    d: "Apoyado en que lo que va primero es lo que más progresa (Nunes 2021), pero el orden concreto del catálogo es criterio del autor: no hay un ranking validado de ejercicios.",
+  },
+];
+
 const EXPERIENCIA = {
   novato:        { label: "Menos de 6 meses",  setsP: 3, setsS: 2, setsA: 2, rirBump: 1 },
   principiante:  { label: "6 a 12 meses",      setsP: 3, setsS: 3, setsA: 2, rirBump: 0 },
@@ -2468,20 +2682,33 @@ const EXPERIENCIA = {
   avanzado:      { label: "Más de 3 años",     setsP: 4, setsS: 3, setsA: 3, rirBump: 0 },
 };
 
-const OBJETIVOS = {
-  fuerza:      { label: "Ganar fuerza",        reps: { principal: [4, 6],  secundario: [6, 8],   aislado: [8, 12] },  rir: { principal: [2, 2], secundario: [2, 2],   aislado: [1, 2] }, restStep: 0 },
-  hipertrofia: { label: "Ganar músculo",       reps: { principal: [6, 8],  secundario: [8, 12],  aislado: [12, 15] }, rir: { principal: [2, 2], secundario: [1, 2],   aislado: [1, 2] }, restStep: 1 },
-  recomp:      { label: "Recomposición",       reps: { principal: [6, 8],  secundario: [8, 12],  aislado: [12, 15] }, rir: { principal: [2, 2], secundario: [1, 2],   aislado: [1, 2] }, restStep: 1 },
-  perdergrasa: { label: "Perder grasa",        reps: { principal: [8, 10], secundario: [10, 12], aislado: [12, 20] }, rir: { principal: [2, 2], secundario: [2, 2],   aislado: [1, 2] }, restStep: 2 },
-  salud:       { label: "Salud y mantenerme",  reps: { principal: [8, 10], secundario: [10, 12], aislado: [12, 15] }, rir: { principal: [3, 3], secundario: [2, 3],   aislado: [2, 2] }, restStep: 1 },
+// Series fraccionadas por músculo y semana. Banda central: Baz-Valle 2022
+// (12-20 en entrenados). Las bandas inferiores salen de la recomendación de
+// la ACSM de empezar con volumen moderado en principiantes.
+const VOLUMEN_EXP = {
+  novato:       [6, 10],
+  principiante: [8, 13],
+  inter:        [12, 18],
+  avanzado:     [14, 20],
 };
 
-// Escalera de descansos: si el entreno no cabe en el tiempo disponible se baja
-// un peldaño antes de tocar los ejercicios.
+// Músculos sin literatura de dosis-respuesta propia: banda reducida (ver DECISIONES)
+const VOL_FACTOR = { gemelo: 0.6, core: 0.5 };
+
+const OBJETIVOS = {
+  fuerza:      { label: "Ganar fuerza",       reps: { principal: [4, 6],  secundario: [6, 8],   aislado: [8, 12] },  rir: { principal: [2, 3], secundario: [2, 2], aislado: [1, 2] }, restStep: 0, volFactor: 0.85 },
+  hipertrofia: { label: "Ganar músculo",      reps: { principal: [5, 8],  secundario: [8, 12],  aislado: [12, 16] }, rir: { principal: [2, 2], secundario: [1, 2], aislado: [0, 1] }, restStep: 1, volFactor: 1 },
+  recomp:      { label: "Recomposición",      reps: { principal: [5, 8],  secundario: [8, 12],  aislado: [12, 16] }, rir: { principal: [2, 2], secundario: [1, 2], aislado: [0, 1] }, restStep: 1, volFactor: 1 },
+  perdergrasa: { label: "Perder grasa",       reps: { principal: [5, 8],  secundario: [8, 12],  aislado: [12, 16] }, rir: { principal: [2, 2], secundario: [1, 2], aislado: [0, 1] }, restStep: 1, volFactor: 0.85 },
+  salud:       { label: "Salud y mantenerme", reps: { principal: [8, 12], secundario: [10, 15], aislado: [12, 16] }, rir: { principal: [3, 3], secundario: [2, 3], aislado: [2, 2] }, restStep: 1, volFactor: 0.7 },
+};
+
+// Escalera de descansos. El suelo son 60 s (Singer 2024: por debajo se paga
+// en hipertrofia) y 2 min en el ejercicio principal (ACSM 2009).
 const ESCALERA_DESCANSO = {
-  principal:  ["3 min", "2-3 min", "2 min", "90 s"],
-  secundario: ["2-3 min", "90 s", "75 s", "60 s"],
-  aislado:    ["90 s", "60 s", "45 s", "40 s"],
+  principal:  ["3 min", "2-3 min", "2 min", "2 min"],
+  secundario: ["2-3 min", "2 min", "90 s", "90 s"],
+  aislado:    ["90 s", "75 s", "60 s", "60 s"],
 };
 
 const MATERIAL = {
@@ -2500,6 +2727,138 @@ const ZONAS = {
   gluteo:   "Glúteo",
   core:     "Core",
 };
+
+// Grupos para el recuento de volumen semanal
+const MUSCULOS = {
+  pecho: "Pecho", espalda: "Espalda", hombro: "Hombros",
+  biceps: "Bíceps", triceps: "Tríceps",
+  cuadriceps: "Cuádriceps", isquios: "Isquios", gluteo: "Glúteo",
+  gemelo: "Gemelo", core: "Core",
+};
+
+const ZONA_MUSCULOS = {
+  pecho: ["pecho"], espalda: ["espalda"], hombro: ["hombro"],
+  brazos: ["biceps", "triceps"], pierna: ["cuadriceps", "isquios", "gemelo"],
+  gluteo: ["gluteo"], core: ["core"],
+};
+
+// Series fraccionadas: 1 = músculo objetivo del ejercicio, 0,5 = implicado.
+// Es el criterio de conteo de Pelland et al. (2026).
+const MUS_COMP = {
+  pecho_h:    { pecho: 1, triceps: 0.5, hombro: 0.5 },
+  pecho_i:    { pecho: 1, hombro: 0.5, triceps: 0.5 },
+  pecho_ap:   { pecho: 1 },
+  hombro_v:   { hombro: 1, triceps: 0.5 },
+  espalda_v:  { espalda: 1, biceps: 0.5 },
+  espalda_h:  { espalda: 1, biceps: 0.5, hombro: 0.5 },
+  cuadriceps: { cuadriceps: 1, gluteo: 0.5, isquios: 0.5 },
+  femoral:    { isquios: 1, gluteo: 0.5, espalda: 0.5 },
+  gluteo:     { gluteo: 1, isquios: 0.5 },
+  gemelo:     { gemelo: 1 },
+  biceps:     { biceps: 1 },
+  triceps:    { triceps: 1, pecho: 0.5, hombro: 0.5 },
+  lateral:    { hombro: 1 },
+  posterior:  { hombro: 1, espalda: 0.5 },
+  core:       { core: 1 },
+};
+const MUS_ISO = {
+  cuadriceps: { cuadriceps: 1 },
+  femoral:    { isquios: 1 },
+  gluteo:     { gluteo: 1 },
+  triceps:    { triceps: 1 },
+  espalda_h:  { espalda: 1 },
+};
+
+// Para ejercicios escritos a mano o pegados, que no llevan categoría
+const CAT_KEYS = [
+  [/curl femoral|femoral (tumbado|sentado|de pie)/, "femoral", "iso"],
+  [/gemelo|soleo|elevacion(es)? de talon/, "gemelo", "iso"],
+  [/peso muerto rumano|peso muerto|buenos dias|hip hinge/, "femoral", "comp"],
+  [/hip thrust|gluteo|abductor|patada/, "gluteo", null],
+  [/extension de cuadriceps|cuadriceps en maquina/, "cuadriceps", "iso"],
+  [/sentadilla|prensa|hack|zancada|bulgara|step ?up|subida al cajon|pistol/, "cuadriceps", "comp"],
+  [/plancha|crunch|abdominal|rueda|elevaciones de piernas|russian|hollow/, "core", "iso"],
+  [/curl|biceps|predicador|scott/, "biceps", "iso"],
+  [/fondos|press cerrado/, "triceps", "comp"],
+  [/triceps|katana|frances|patada de triceps/, "triceps", "iso"],
+  [/elevacion(es)? lateral|lateral(es)? (en|con)/, "lateral", "iso"],
+  [/pajaro|face pull|posterior|reverse fly/, "posterior", "iso"],
+  [/press militar|press (de )?hombro|press hombros|pike|arnold|elevacion frontal/, "hombro_v", "comp"],
+  [/dominada|jalon|pull ?over|pull ?up|chin ?up/, "espalda_v", "comp"],
+  [/remo|row/, "espalda_h", "comp"],
+  [/apertura|contractora|peck|cruce/, "pecho_ap", "iso"],
+  [/press inclinado|inclinado/, "pecho_i", "comp"],
+  [/banca|press (de )?pecho|pechera|flexion|convergente|press plano/, "pecho_h", "comp"],
+];
+
+function guessCat(name) {
+  const n = normName(name);
+  for (const [re, cat, tipo] of CAT_KEYS) if (re.test(n)) return { cat, tipo };
+  return null;
+}
+
+// Reparto de una serie de este ejercicio entre grupos musculares
+function musculosDe(ex) {
+  let cat = ex.cat, tipo = null;
+  if (!cat) {
+    const g = guessCat(ex.name);
+    if (!g) return null;
+    cat = g.cat; tipo = g.tipo;
+  }
+  const esIso = ex.role === "aislado" || tipo === "iso";
+  if (esIso && MUS_ISO[cat]) return MUS_ISO[cat];
+  return MUS_COMP[cat] || null;
+}
+
+function volumenSemanal(sessions) {
+  const tot = {};
+  Object.keys(MUSCULOS).forEach(m => { tot[m] = 0; });
+  sessions.forEach(s => s.exercises.forEach(ex => {
+    const mus = musculosDe(ex);
+    if (!mus) return;
+    Object.entries(mus).forEach(([m, f]) => { if (tot[m] !== undefined) tot[m] += (ex.sets || 0) * f; });
+  }));
+  return tot;
+}
+
+function frecuenciaSemanal(sessions) {
+  const f = {};
+  Object.keys(MUSCULOS).forEach(m => { f[m] = 0; });
+  sessions.forEach(s => {
+    const tocados = new Set();
+    s.exercises.forEach(ex => {
+      const mus = musculosDe(ex);
+      if (!mus) return;
+      Object.entries(mus).forEach(([m, w]) => { if (w >= 1) tocados.add(m); });
+    });
+    tocados.forEach(m => { if (f[m] !== undefined) f[m]++; });
+  });
+  return f;
+}
+
+function volumenObjetivo(p) {
+  let [min, max] = VOLUMEN_EXP[p.experience] || VOLUMEN_EXP.inter;
+  const gf = (OBJETIVOS[p.goal] || OBJETIVOS.hipertrofia).volFactor;
+  max = Math.max(min + 2, Math.round(max * gf));
+  min = Math.round(min * gf);
+  if ((+p.age || 30) >= 60) { max = Math.max(min + 2, Math.round(max * 0.85)); }
+  return { min, max };
+}
+
+function objetivosPorMusculo(p) {
+  const base = volumenObjetivo(p);
+  const focus = Array.isArray(p.focus) ? p.focus : [];
+  const out = {};
+  Object.keys(MUSCULOS).forEach(m => {
+    const f = VOL_FACTOR[m] ?? 1;
+    const boost = focus.some(z => (ZONA_MUSCULOS[z] || []).includes(m)) ? 1.25 : 1;
+    out[m] = {
+      min: Math.max(2, Math.round(base.min * f * boost)),
+      max: Math.max(4, Math.round(base.max * f * boost)),
+    };
+  });
+  return out;
+}
 
 // Catálogo: [nombre, nivel mínimo de material, incremento kg, tipo]
 // nivel: 0 peso corporal · 1 mancuernas en casa · 2 barras y poleas · 3 máquinas
@@ -2605,17 +2964,6 @@ const EJERCICIOS = {
   ],
 };
 
-// Zona muscular de cada categoría (para estadísticas y prioridades)
-const CAT_ZONA = {
-  pecho_h: "pecho", pecho_i: "pecho", pecho_ap: "pecho",
-  espalda_v: "espalda", espalda_h: "espalda",
-  hombro_v: "hombro", lateral: "hombro", posterior: "hombro",
-  biceps: "brazos", triceps: "brazos",
-  cuadriceps: "pierna", femoral: "pierna", gemelo: "pierna",
-  gluteo: "gluteo",
-  core: "core",
-};
-
 const ZONA_EXTRA = {
   pecho: ["pecho_ap", "pecho_i"],
   espalda: ["espalda_h", "espalda_v"],
@@ -2630,9 +2978,9 @@ const PATRONES = {
   full_a:   [["pecho_h","principal"],["espalda_v","principal"],["cuadriceps","principal"],["femoral","secundario"],["hombro_v","secundario"],["biceps","aislado"],["triceps","aislado"]],
   full_b:   [["pecho_i","principal"],["espalda_h","principal"],["femoral","principal"],["cuadriceps","secundario"],["lateral","aislado"],["triceps","aislado"],["biceps","aislado"]],
   full_c:   [["hombro_v","principal"],["espalda_v","principal"],["cuadriceps","principal"],["pecho_h","secundario"],["gluteo","secundario"],["posterior","aislado"],["core","aislado"]],
-  torso_a:  [["pecho_h","principal"],["espalda_v","principal"],["hombro_v","secundario"],["espalda_h","secundario"],["biceps","aislado"],["triceps","aislado"],["lateral","aislado"]],
-  torso_b:  [["pecho_i","principal"],["espalda_h","principal"],["hombro_v","secundario"],["espalda_v","secundario"],["triceps","aislado"],["biceps","aislado"],["posterior","aislado"]],
-  pierna_a: [["cuadriceps","principal"],["femoral","secundario"],["gluteo","secundario"],["cuadriceps","aislado","iso"],["gemelo","aislado"],["core","aislado"]],
+  torso_a:  [["pecho_h","principal"],["espalda_v","principal"],["pecho_i","secundario"],["espalda_h","secundario"],["hombro_v","secundario"],["biceps","aislado"],["triceps","aislado"]],
+  torso_b:  [["pecho_i","principal"],["espalda_h","principal"],["pecho_ap","secundario"],["espalda_v","secundario"],["lateral","aislado"],["triceps","aislado"],["biceps","aislado"]],
+  pierna_a: [["cuadriceps","principal"],["femoral","secundario"],["cuadriceps","secundario"],["cuadriceps","aislado","iso"],["gemelo","aislado"],["core","aislado"]],
   pierna_b: [["femoral","principal"],["cuadriceps","secundario"],["gluteo","secundario"],["femoral","aislado","iso"],["gemelo","aislado"],["core","aislado"]],
   empuje_a: [["pecho_h","principal"],["hombro_v","secundario"],["pecho_i","secundario"],["pecho_ap","aislado"],["lateral","aislado"],["triceps","aislado"]],
   empuje_b: [["hombro_v","principal"],["pecho_i","secundario"],["pecho_h","secundario"],["lateral","aislado"],["triceps","aislado"],["posterior","aislado"]],
@@ -2733,24 +3081,27 @@ function generateRoutine(p) {
   const expCfg  = EXPERIENCIA[p.experience] || EXPERIENCIA.inter;
   const goalCfg = OBJETIVOS[p.goal] || OBJETIVOS.hipertrofia;
   const lvl     = (MATERIAL[p.equipment] || MATERIAL.gym).lvl;
-  const mayor   = (+p.age || 30) >= 55;
+  const mayor   = (+p.age || 30) >= 60;
   const rirBump = expCfg.rirBump + (mayor ? 1 : 0);
 
   const setsFor = { principal: expCfg.setsP, secundario: expCfg.setsS, aislado: expCfg.setsA };
-  if (mayor) setsFor.principal = Math.min(setsFor.principal, 3);
+  if (mayor) setsFor.principal = Math.min(setsFor.principal, 3);   // NSCA 2019: 2-3 series en multiarticulares
 
   const restAt = step => ({
-    principal:  ESCALERA_DESCANSO.principal[Math.min(step, 2)],   // nunca por debajo de 2 min
+    principal:  ESCALERA_DESCANSO.principal[Math.min(step, 3)],
     secundario: ESCALERA_DESCANSO.secundario[Math.min(step, 3)],
     aislado:    ESCALERA_DESCANSO.aislado[Math.min(step, 3)],
   });
-  const split = buildSplit(p.days, p.experience);
-  const focus = Array.isArray(p.focus) ? p.focus : [];
-  const notes = [];
 
-  const varCount = {};   // alterna variantes entre sesiones
+  const split  = buildSplit(p.days, p.experience);
+  const focus  = Array.isArray(p.focus) ? p.focus : [];
+  const notes  = [];
+  const budget = +p.minutes || 60;
+  const techo  = budget * 1.10;
+  const varCount = {};
+
   const sessions = split.map(([name, patKey], si) => {
-    let pattern = [...(PATRONES[patKey] || PATRONES.full_a)];
+    const pattern = [...(PATRONES[patKey] || PATRONES.full_a)];
 
     // Prioridades del usuario: un aislado extra de la zona elegida
     focus.forEach(z => {
@@ -2783,12 +3134,8 @@ function generateRoutine(p) {
       };
     }).filter(Boolean);
 
-    // ---- ajuste al tiempo disponible ----
-    // 1) acortar descansos, 2) emparejar aislados en superseries, 3) recortar.
-    const budget = +p.minutes || 60;
-    const techo = budget * 1.10;               // margen razonable
-    const minEjercicios = budget >= 60 ? 5 : 4;
-
+    // ---- encaje en el tiempo disponible ----
+    // 1) acortar descansos (con suelo), 2) superseries, 3) último peldaño, 4) recortar
     let step = goalCfg.restStep;
     const bajarDescansos = tope => {
       while (estimateMinutes(exercises) > techo && step < tope) {
@@ -2798,7 +3145,7 @@ function generateRoutine(p) {
       }
     };
 
-    bajarDescansos(2);                       // hasta 2 min en los básicos, no menos
+    bajarDescansos(2);
 
     if (estimateMinutes(exercises) > techo) {
       const isoIdx = exercises.map((e, i) => e.role === "aislado" ? i : -1).filter(i => i >= 0);
@@ -2811,9 +3158,10 @@ function generateRoutine(p) {
       if (letter > 0) notes.push(`${name}: ${letter === 1 ? "un par de aislados emparejados" : letter + " parejas de aislados emparejadas"} en superserie.`);
     }
 
-    bajarDescansos(3);                       // último recurso antes de recortar
-    if (step > goalCfg.restStep) notes.push(`${name}: descansos acortados para caber en ${budget} min.`);
+    bajarDescansos(3);
+    if (step > goalCfg.restStep) notes.push(`${name}: descansos acortados para caber en ${budget} min (suelo de 60 s en aislados y 2 min en el básico).`);
 
+    const minEjercicios = budget >= 60 ? 5 : 4;
     let cut = 0;
     while (estimateMinutes(exercises) > techo && exercises.length > minEjercicios) {
       const last = exercises[exercises.length - 1];
@@ -2823,16 +3171,6 @@ function generateRoutine(p) {
     }
     if (cut) notes.push(`${name}: ${cut} ${cut === 1 ? "ejercicio recortado" : "ejercicios recortados"} por tiempo.`);
 
-    // Si sobra bastante tiempo, aprovecharlo con una serie más en los básicos
-    let added = 0;
-    if (!cut && estimateMinutes(exercises) < budget * 0.8) {
-      exercises.filter(e => e.role === "principal" && e.sets < 5).forEach(e => { e.sets++; added++; });
-    }
-    if (!cut && estimateMinutes(exercises) < budget * 0.8) {
-      exercises.filter(e => e.role === "secundario" && e.sets < 4).forEach(e => { e.sets++; added++; });
-    }
-    if (added) notes.push(`${name}: ${added} ${added === 1 ? "serie añadida" : "series añadidas"} porque te sobra tiempo.`);
-
     const esFuerza = p.goal === "fuerza";
     return {
       id: newId("s"),
@@ -2840,12 +3178,76 @@ function generateRoutine(p) {
       tag: esFuerza ? "Fuerza" : "Hipertrofia",
       tagClass: esFuerza ? "fuerza" : "hipertrofia",
       exercises,
-      estMin: estimateMinutes(exercises),
     };
   });
 
-  return { sessions, notes, generatedAt: new Date().toISOString(), fromProfile: true };
+  // =======================================================
+  // Cuadrar el volumen semanal por músculo
+  // Banda objetivo de VOLUMEN_EXP (Baz-Valle 2022 + ACSM 2009),
+  // contando series fraccionadas (directa 1 · indirecta 0,5).
+  // =======================================================
+  const objetivos = objetivosPorMusculo(p);
+  const bloqueados = new Set();
+  const MAX_SETS = 5, MIN_SETS = 2;
+
+  for (let ronda = 0; ronda < 3; ronda++) {
+  // 1) Recortar donde se pase de la banda
+  for (let g = 0; g < 100; g++) {
+    const vol = volumenSemanal(sessions);
+    const sobra = Object.keys(MUSCULOS)
+      .filter(m => vol[m] - objetivos[m].max > 0.5)
+      .sort((a, b) => (vol[b] - objetivos[b].max) - (vol[a] - objetivos[a].max))[0];
+    if (!sobra) break;
+    let best = null;
+    sessions.forEach(s => s.exercises.forEach(ex => {
+      const mus = musculosDe(ex);
+      if (!mus || !mus[sobra] || ex.sets <= MIN_SETS) return;
+      // se quita antes de un aislado que de un básico
+      const peso = mus[sobra] * (ex.role === "aislado" ? 3 : ex.role === "secundario" ? 2 : 1);
+      if (!best || peso > best.peso) best = { ex, peso };
+    }));
+    if (!best) break;
+    best.ex.sets--;
+  }
+
+  // 2) Añadir donde falte, mientras la sesión siga cabiendo en el tiempo
+  for (let g = 0; g < 100; g++) {
+    const vol = volumenSemanal(sessions);
+    const falta = Object.keys(MUSCULOS)
+      .filter(m => objetivos[m].min - vol[m] > 0.5)
+      .sort((a, b) => (objetivos[b].min - vol[b]) - (objetivos[a].min - vol[a]))[0];
+    if (!falta) break;
+    let best = null;
+    sessions.forEach(s => s.exercises.forEach(ex => {
+      if (bloqueados.has(ex)) return;
+      const mus = musculosDe(ex);
+      if (!mus || !mus[falta] || ex.sets >= MAX_SETS) return;
+      const peso = mus[falta] / ex.sets;            // reparte antes de cargar un solo ejercicio
+      if (!best || peso > best.peso) best = { ex, s, peso };
+    }));
+    if (!best) break;
+    best.ex.sets++;
+    if (estimateMinutes(best.s.exercises) > techo) { best.ex.sets--; bloqueados.add(best.ex); }
+  }
+  }
+
+  sessions.forEach(s => { s.estMin = estimateMinutes(s.exercises); });
+
+  const volumen   = volumenSemanal(sessions);
+  const frecuencia = frecuenciaSemanal(sessions);
+  const cortos = Object.keys(MUSCULOS).filter(m => objetivos[m].min - volumen[m] > 0.5);
+  if (cortos.length) {
+    notes.push(`Con ${p.days} días de ${budget} min no se alcanza la banda recomendada en ${cortos.map(m => MUSCULOS[m].toLowerCase()).join(", ")}. Para llegar harían falta más minutos o un día más.`);
+  }
+
+  return {
+    sessions, notes, volumen, objetivos, frecuencia,
+    banda: volumenObjetivo(p),
+    generatedAt: new Date().toISOString(),
+    fromProfile: true,
+  };
 }
+
 
 // ---------- persistencia del perfil ----------
 function saveProfile() {
@@ -2997,6 +3399,8 @@ function renderPerfil() {
       </div>
       ${!esNuevo ? `<p class="fc-help" style="margin:14px 0 0 0">Regenerar <b>sustituye la rutina actual</b> y los registros en curso de la pestaña Entrenar. Tu historial guardado y tus estadísticas no se tocan.</p>` : ""}
     </div>
+
+    ${renderEvidencia()}
   `;
 
   ["f-name","f-age","f-sex","f-height","f-weight","f-limits"].forEach(id => {
@@ -3042,6 +3446,32 @@ function toggleWeekday(i) {
   renderPerfil();
 }
 
+function fmtSets(v) {
+  return (Math.round(v * 2) / 2).toString().replace(".", ",");
+}
+
+// Barras de volumen semanal por músculo con la banda recomendada marcada
+function volumeBarsHtml(vol, objetivos) {
+  const keys = Object.keys(MUSCULOS);
+  const escala = Math.max(...keys.map(m => Math.max(vol[m] || 0, objetivos[m].max)), 1) * 1.12;
+  const pct = x => Math.max(0, Math.min(100, (x / escala) * 100));
+  return keys.map(m => {
+    const v = vol[m] || 0, o = objetivos[m];
+    const estado = v < o.min - 0.5 ? "bajo" : (v > o.max + 0.5 ? "alto" : "ok");
+    return `
+      <div class="muscle-bar">
+        <div class="mb-head">
+          <span>${MUSCULOS[m]}</span>
+          <span class="mb-val ${estado}">${fmtSets(v)}<small> / ${o.min}-${o.max}</small></span>
+        </div>
+        <div class="mb-track">
+          <div class="mb-fill ${estado}" style="width:${pct(v).toFixed(1)}%"></div>
+          <div class="mb-band" style="left:${pct(o.min).toFixed(1)}%;width:${(pct(o.max) - pct(o.min)).toFixed(1)}%"></div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
 function planPreviewHtml() {
   const p = draftProfile;
   if (!profileComplete(p)) {
@@ -3054,21 +3484,91 @@ function planPreviewHtml() {
   const r = generateRoutine(p);
   const totalEx = r.sessions.reduce((n, s) => n + s.exercises.length, 0);
   const totalSets = r.sessions.reduce((n, s) => n + s.exercises.reduce((m, e) => m + e.sets, 0), 0);
+  const frecMedia = Object.keys(MUSCULOS).filter(m => r.frecuencia[m] > 0);
+  const frecProm = frecMedia.length
+    ? (frecMedia.reduce((n, m) => n + r.frecuencia[m], 0) / frecMedia.length).toFixed(1).replace(".", ",")
+    : "0";
+
   return `
     <div class="pp-line" style="margin-bottom:10px">
       <b>${splitName(p.days, p.experience)}</b> · ${r.sessions.length} sesiones ·
-      ${totalEx} ejercicios · ${totalSets} series por ciclo
+      ${totalEx} ejercicios · ${totalSets} series por semana
     </div>
     ${r.sessions.map(s => `
       <div class="pp-session">
-        <span><b>${escapeHtml(s.name)}</b> · ${s.exercises.length} ej.</span>
+        <span><b>${escapeHtml(s.name)}</b> · ${s.exercises.length} ej. · ${s.exercises.reduce((n, e) => n + e.sets, 0)} series</span>
         <span>~${s.estMin} min</span>
       </div>
     `).join("")}
+
+    <div class="pp-vol">
+      <div class="pp-vol-head">
+        Volumen semanal por músculo
+        <small>objetivo ${r.banda.min}-${r.banda.max} series · frecuencia media ${frecProm}×/semana</small>
+      </div>
+      ${volumeBarsHtml(r.volumen, r.objetivos)}
+      <div class="pp-line" style="margin-top:8px;font-size:12px">
+        Series <b>fraccionadas</b>: un press de banca cuenta 1 al pecho y 0,5 a tríceps y hombro.
+        Las dos marcas verticales acotan el rango recomendado para tu nivel y objetivo.
+        Verde = dentro · ámbar = por debajo · azul = por encima (no es malo, pero cuesta recuperación).
+      </div>
+    </div>
+
     ${r.notes.length ? `<div class="pp-line" style="margin-top:10px;color:var(--warn)">⚠️ ${r.notes.map(escapeHtml).join("<br>⚠️ ")}</div>` : ""}
     ${p.limits ? `<div class="pp-line" style="margin-top:10px">📌 Revisa el plan teniendo en cuenta: ${escapeHtml(p.limits)}</div>` : ""}
   `;
 }
+
+function renderEvidencia() {
+  const item = e => `
+    <div class="ev-item">
+      <div class="ev-k">${escapeHtml(e.k)}</div>
+      <div class="ev-v">${escapeHtml(e.v)}</div>
+      <div class="ev-d">${escapeHtml(e.d)}</div>
+      ${e.u ? `<a class="ev-f" href="${escapeHtml(e.u)}" target="_blank" rel="noopener">${escapeHtml(e.f)} ↗</a>`
+            : `<div class="ev-f sin">Sin fuente: criterio del autor de la app</div>`}
+    </div>`;
+  return `
+    <div class="form-card">
+      <h3>📚 En qué se basa esto</h3>
+      <p class="fc-help">Todo lo que decide el generador —series, repeticiones, RIR, descansos y reparto— sale de los trabajos de abajo. Donde la literatura no fija una cifra, aparece en el segundo bloque como decisión de diseño en vez de colgarle una cita que no le corresponde.</p>
+      <details class="ev-group">
+        <summary>Con respaldo en la literatura · ${EVIDENCIA.length}</summary>
+        ${EVIDENCIA.map(item).join("")}
+      </details>
+      <details class="ev-group">
+        <summary>Decisiones de diseño, sin respaldo directo · ${DECISIONES.length}</summary>
+        ${DECISIONES.map(item).join("")}
+      </details>
+      <p class="fc-help" style="margin:14px 0 0 0">
+        Dos avisos honestos. Primero: casi toda esta literatura mide <b>medias de grupo</b> en estudios de 6 a 12 semanas, muchos con gente no entrenada; tu respuesta individual puede caer lejos de la media, y por eso la app registra lo que haces de verdad en vez de fiarse sólo del plan. Segundo: esto es información general de entrenamiento, <b>no consejo médico</b>. Si tienes una lesión, una patología o dudas, consulta a un profesional.
+      </p>
+    </div>`;
+}
+
+// --- Volumen real entrenado, a partir del historial ---
+function volumenRealPorSemana(dias = 28) {
+  const recientes = workoutsSince(dias);
+  const tot = {};
+  Object.keys(MUSCULOS).forEach(m => { tot[m] = 0; });
+  recientes.forEach(w => w.exercises.forEach(e => {
+    const mus = musculosDe(e);
+    if (!mus) return;
+    Object.entries(mus).forEach(([m, f]) => { if (tot[m] !== undefined) tot[m] += e.sets.length * f; });
+  }));
+  // Semanas realmente cubiertas, para no castigar a quien lleva poco registrando
+  const fechas = recientes.map(w => parseDate(w.date));
+  let semanas = dias / 7;
+  if (fechas.length) {
+    const min = new Date(Math.min(...fechas)), max = new Date(Math.max(...fechas));
+    const abarca = (mondayOf(max) - mondayOf(min)) / (7 * 86400000) + 1;
+    semanas = Math.min(dias / 7, Math.max(1, abarca));
+  }
+  const porSemana = {};
+  Object.keys(tot).forEach(m => { porSemana[m] = tot[m] / semanas; });
+  return { porSemana, semanas, sesiones: recientes.length, dias };
+}
+
 
 function profileSummaryHtml() {
   const p = profile;
@@ -3186,7 +3686,7 @@ function sessionSnapshot(sid) {
     const volume = sets.reduce((n, x) => n + x.w * x.r, 0);
     const bestE1rm = Math.max(...sets.map(x => e1rm(x.w, x.r, x.rir ?? 0)));
     exercises.push({
-      exId: ex.id, name: ex.name, group: ex.group || null, cat: ex.cat || null,
+      exId: ex.id, name: ex.name, group: ex.group || null, cat: ex.cat || null, role: ex.role || null,
       sets, volume, bestE1rm,
       target: `${ex.sets}×${ex.repsMin}-${ex.repsMax} @ RIR ${rirRangeLabel(ex)}`,
     });
@@ -3399,23 +3899,6 @@ function updateFinishBar() {
 // =========================================================
 // ESTADÍSTICAS Y PROGRESO
 // =========================================================
-const ZONA_KEYS = [
-  [/femoral|gemelo|sentadilla|prensa|hack|zancada|peso muerto|cuadriceps|bulgara|pierna/, "pierna"],
-  [/hip thrust|gluteo|abductor|patada/, "gluteo"],
-  [/plancha|crunch|abdominal|rueda|elevaciones de piernas/, "core"],
-  [/curl|biceps|triceps|katana|frances/, "brazos"],
-  [/militar|press hombro|lateral|pajaro|face pull|pike|deltoide/, "hombro"],
-  [/dominada|jalon|remo|pullover|pull over|espalda/, "espalda"],
-  [/banca|pecho|apertura|contractora|peck|flexion|fondos|inclinado|convergente/, "pecho"],
-];
-
-function guessZone(name, cat) {
-  if (cat && CAT_ZONA[cat]) return CAT_ZONA[cat];
-  const n = normName(name);
-  for (const [re, z] of ZONA_KEYS) if (re.test(n)) return z;
-  return "otros";
-}
-
 function weekStreak() {
   if (!workouts.length) return 0;
   const weeks = new Set(workouts.map(w => fmtDate(mondayOf(parseDate(w.date)))));
@@ -3561,18 +4044,6 @@ function personalRecords() {
   return rows;
 }
 
-function zoneDistribution(days = 28) {
-  const recent = workoutsSince(days);
-  const tot = {};
-  recent.forEach(w => w.exercises.forEach(e => {
-    const z = guessZone(e.name, e.cat);
-    tot[z] = (tot[z] || 0) + e.sets.length;
-  }));
-  const all = Object.entries(tot).sort((a, b) => b[1] - a[1]);
-  const sum = all.reduce((n, [, v]) => n + v, 0);
-  return { rows: all, sum, days, sesiones: recent.length };
-}
-
 function bodyweightSeries() {
   return [...workouts].reverse()
     .filter(w => w.bodyweight)
@@ -3610,7 +4081,8 @@ function renderStats() {
 
   const vol = volumeByWeek(12);
   const ses = sessionsByWeek(12);
-  const zonas = zoneDistribution(28);
+  const vreal = volumenRealPorSemana(28);
+  const vobj = profileComplete(profile) ? objetivosPorMusculo(profile) : null;
   const bw = bodyweightSeries();
 
   // ejercicio seleccionado para la curva de fuerza
@@ -3667,13 +4139,16 @@ function renderStats() {
     </div>` : ""}
 
     <div class="chart-card">
-      <div class="chart-head"><div class="chart-title">Reparto por zona</div></div>
-      <div class="chart-sub">Series por grupo muscular en los últimos ${zonas.days} días (${zonas.sesiones} ${zonas.sesiones === 1 ? "entreno" : "entrenos"}). Sirve para detectar desequilibrios: como referencia, 10-20 series semanales por grupo.</div>
-      ${zonas.rows.length ? zonas.rows.map(([z, v]) => `
-        <div class="muscle-bar">
-          <div class="mb-head"><span>${escapeHtml(ZONAS[z] || "Otros")}</span><span>${v} series · ${Math.round(v / zonas.sum * 100)}%</span></div>
-          <div class="mb-track"><div class="mb-fill" style="width:${Math.round(v / zonas.rows[0][1] * 100)}%"></div></div>
-        </div>`).join("") : `<div class="pp-line">Sin datos en este periodo.</div>`}
+      <div class="chart-head"><div class="chart-title">Volumen semanal por músculo</div></div>
+      <div class="chart-sub">
+        Series <b>fraccionadas</b> por semana que has hecho de verdad, sobre los últimos ${vreal.dias} días
+        (${vreal.sesiones} ${vreal.sesiones === 1 ? "entreno" : "entrenos"} repartidos en ${fmtSets(vreal.semanas)} ${vreal.semanas === 1 ? "semana" : "semanas"}).
+        Un press de banca cuenta 1 serie al pecho y 0,5 a tríceps y hombro.
+        ${vobj ? "Las dos marcas verticales acotan la banda recomendada para tu nivel y objetivo (Baz-Valle 2022: 12-20 series/semana en entrenados)." : "Completa tu perfil para comparar con la banda recomendada."}
+      </div>
+      ${vreal.sesiones
+        ? volumeBarsHtml(vreal.porSemana, vobj || objetivosPorMusculo({ experience: "inter", goal: "hipertrofia", focus: [] }))
+        : `<div class="pp-line">Sin entrenos en este periodo.</div>`}
     </div>
 
     <div class="chart-card">
@@ -3870,7 +4345,7 @@ showView(startView);
 // =========================================================
 // Service Worker (PWA) + aviso de actualización
 // =========================================================
-const APP_VERSION = "v12";
+const APP_VERSION = "v13";
 document.getElementById("app-version").textContent =
   `Calculadora RIR ${APP_VERSION} · actualiza sola al abrir con conexión`;
 
