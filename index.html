@@ -672,12 +672,551 @@
     .ex-header.editing { grid-template-columns: 1fr; }
     .ex-actions { justify-content: flex-start; margin-top: 6px; }
   }
+  /* =========================================================
+     Navegación por vistas
+     ========================================================= */
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn .18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .app-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .app-bar .ab-title { font-size: 22px; font-weight: 700; margin: 0; flex: 1; }
+  .app-bar .ab-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .app-bar .ab-back {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 900;
+    display: flex;
+    background: rgba(23, 26, 33, .96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) 4px;
+  }
+  .bottom-nav button {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 2px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .2px;
+    transition: color .15s, background .15s;
+  }
+  .bottom-nav button .nv-ico { font-size: 19px; line-height: 1; }
+  .bottom-nav button.active { color: var(--accent); background: rgba(79, 140, 255, .1); }
+  .bottom-nav button:active { background: rgba(255,255,255,.05); }
+
+  /* =========================================================
+     Pantalla de inicio
+     ========================================================= */
+  .hero {
+    background: linear-gradient(135deg, #1b2740 0%, #171a21 60%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .hero-greet { font-size: 13px; color: var(--muted); }
+  .hero-name { font-size: 26px; font-weight: 700; margin: 2px 0 10px 0; }
+  .hero-date { font-size: 12px; color: var(--muted); }
+  .hero-streak {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(224, 168, 58, .14);
+    border: 1px solid rgba(224, 168, 58, .35);
+    color: var(--warn);
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 10px;
+  }
+
+  .today-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .today-label { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+  .today-name { font-size: 20px; font-weight: 700; margin: 4px 0 6px 0; }
+  .today-meta { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .today-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-ghost {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .btn-ghost.danger { border-color: rgba(224,83,58,.4); color: #ff9c87; }
+
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .quick-stat {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px;
+    text-align: center;
+  }
+  .qs-value { font-size: 22px; font-weight: 700; line-height: 1.1; }
+  .qs-label { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .qs-value.accent { color: var(--accent); }
+  .qs-value.good { color: var(--accent-2); }
+  .qs-value.warn { color: var(--warn); }
+
+  .nav-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .nav-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    transition: border-color .15s, transform .1s;
+  }
+  .nav-card:active { transform: scale(.98); }
+  .nav-card:hover { border-color: var(--accent); }
+  .nc-ico { font-size: 22px; }
+  .nc-title { font-weight: 600; font-size: 15px; margin-top: 7px; }
+  .nc-desc { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+
+  .section-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    color: var(--muted);
+    margin: 22px 0 10px 0;
+    font-weight: 700;
+  }
+
+  .empty-state {
+    background: var(--panel);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 26px 18px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .empty-state .es-ico { font-size: 30px; display: block; margin-bottom: 8px; }
+
+  /* =========================================================
+     Formulario de perfil / onboarding
+     ========================================================= */
+  .form-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .form-card h3 { margin: 0 0 4px 0; font-size: 16px; }
+  .form-card .fc-help { color: var(--muted); font-size: 12.5px; line-height: 1.5; margin: 0 0 16px 0; }
+  .field { margin-bottom: 16px; }
+  .field > label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+  }
+  .field .hint { font-weight: 400; color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
+  .field input[type=number], .field input[type=text], .field select, .field textarea {
+    width: 100%;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 11px 12px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-family: inherit;
+  }
+  .field textarea { min-height: 72px; resize: vertical; font-size: 14px; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all .13s;
+  }
+  .chip.sel {
+    background: rgba(79, 140, 255, .16);
+    border-color: var(--accent);
+    color: #cfe0ff;
+  }
+  .chip.wide { flex: 1 1 140px; text-align: center; }
+
+  .days-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .day-chip {
+    flex: 1 1 42px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 11px 4px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all .13s;
+  }
+  .day-chip.sel { background: rgba(79,140,255,.16); border-color: var(--accent); color: #cfe0ff; }
+
+  .form-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .plan-preview {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 14px;
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .plan-preview b { color: var(--text); }
+  .pp-line { color: var(--muted); }
+  .pp-session {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pp-session:last-child { border-bottom: none; }
+  .pp-session span:last-child { color: var(--muted); font-size: 12px; white-space: nowrap; }
+
+  .profile-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+  .ps-item {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+  }
+  .ps-k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+  .ps-v { font-size: 15px; font-weight: 600; margin-top: 3px; }
+
+  /* =========================================================
+     Historial de entrenos
+     ========================================================= */
+  .log-entry {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .log-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 15px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .log-date {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    min-width: 46px;
+    text-align: center;
+    padding: 5px 4px;
+    flex-shrink: 0;
+  }
+  .ld-day { font-size: 17px; font-weight: 700; line-height: 1; }
+  .ld-mon { font-size: 10px; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+  .log-main { flex: 1; min-width: 0; }
+  .log-name { font-weight: 600; font-size: 14.5px; }
+  .log-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .log-chevron { color: var(--muted); font-size: 12px; transition: transform .18s; flex-shrink: 0; }
+  .log-entry.open .log-chevron { transform: rotate(90deg); }
+  .log-body { display: none; padding: 0 15px 14px 15px; border-top: 1px solid var(--border); }
+  .log-entry.open .log-body { display: block; }
+  .log-ex { padding: 11px 0; border-bottom: 1px solid var(--border); }
+  .log-ex:last-of-type { border-bottom: none; }
+  .log-ex-name { font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
+  .log-sets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .log-set {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .log-set b { color: var(--text); }
+  .log-set small { color: var(--muted); }
+  .log-note {
+    background: var(--panel-2);
+    border-left: 3px solid var(--warn);
+    border-radius: 0 8px 8px 0;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 11px;
+    white-space: pre-wrap;
+  }
+  .log-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .log-actions button {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .log-actions button.danger { color: #ff9c87; border-color: rgba(224,83,58,.35); }
+
+  .log-filter { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+
+  /* =========================================================
+     Estadísticas
+     ========================================================= */
+  .chart-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 16px;
+    margin-bottom: 13px;
+  }
+  .chart-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  .chart-title { font-size: 15px; font-weight: 600; }
+  .chart-sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.45; }
+  .chart-card select {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    max-width: 200px;
+  }
+  .chart-wrap { width: 100%; overflow: visible; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; }
+  .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 11px; font-size: 11.5px; color: var(--muted); }
+  .chart-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+  .pr-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pr-row:last-child { border-bottom: none; }
+  .pr-name { flex: 1; font-size: 13.5px; font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pr-val { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pr-detail { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .pr-trend { font-size: 11.5px; font-weight: 600; min-width: 52px; text-align: right; }
+  .pr-trend.up { color: var(--accent-2); }
+  .pr-trend.down { color: var(--danger); }
+  .pr-trend.flat { color: var(--muted); }
+
+  .heat-grid { display: flex; gap: 3px; flex-wrap: wrap; }
+  .heat-cell { width: 13px; height: 13px; border-radius: 3px; background: var(--panel-2); }
+  .heat-cell.l1 { background: #1d3d6b; }
+  .heat-cell.l2 { background: #2f5fa8; }
+  .heat-cell.l3 { background: #4f8cff; }
+  .heat-cell.l4 { background: #8ab4ff; }
+
+  .muscle-bar { margin-bottom: 11px; }
+  .mb-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 5px; }
+  .mb-head span:last-child { color: var(--muted); }
+  .mb-track { height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+  .mb-fill { height: 100%; border-radius: 4px; background: var(--accent); }
+
+  /* =========================================================
+     Guardar entreno
+     ========================================================= */
+  .finish-bar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 16px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .finish-bar .fb-text { flex: 1; min-width: 160px; }
+  .fb-title { font-weight: 600; font-size: 14.5px; }
+  .fb-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .modal h3 + .modal-sub { color: var(--muted); font-size: 12.5px; margin: -6px 0 14px 0; line-height: 1.5; }
+  .save-list { max-height: 210px; overflow-y: auto; margin-bottom: 14px; }
+  .save-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .save-row:last-child { border-bottom: none; }
+  .save-row span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .save-row span:last-child { color: var(--muted); font-size: 12px; white-space: nowrap; flex-shrink: 0; }
+
+  /* Aviso flotante */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 16px);
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 18px;
+    border-radius: 22px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 8px 26px rgba(0,0,0,.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    z-index: 1200;
+    max-width: 88vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 560px) {
+    .field-row { grid-template-columns: 1fr; }
+    .hero-name { font-size: 22px; }
+  }
 </style>
 </head>
 <body>
 
-<h1>Calculadora RIR</h1>
-<div class="sub">Rutina editable · Doble progresión con estimación de e1RM · PWA offline</div>
+<!-- =========================================================
+     VISTA: INICIO
+     ========================================================= -->
+<section class="view" id="view-home">
+
+  <div class="hero">
+    <div class="hero-greet" id="hero-greet">Hola</div>
+    <div class="hero-name" id="hero-name">¡A entrenar!</div>
+    <div class="hero-date" id="hero-date"></div>
+    <div id="hero-streak-wrap"></div>
+  </div>
+
+  <div id="home-today"></div>
+
+  <div class="quick-grid" id="home-stats"></div>
+
+  <div class="section-title">Ir a</div>
+  <div class="nav-cards">
+    <button class="nav-card" onclick="showView('entreno')">
+      <div class="nc-ico">🏋️</div>
+      <div class="nc-title">Entrenar</div>
+      <div class="nc-desc">Registra series y recibe el peso de la siguiente</div>
+    </button>
+    <button class="nav-card" onclick="showView('historial')">
+      <div class="nc-ico">📅</div>
+      <div class="nc-title">Historial</div>
+      <div class="nc-desc">Todos los días que has ido al gimnasio</div>
+    </button>
+    <button class="nav-card" onclick="showView('stats')">
+      <div class="nc-ico">📈</div>
+      <div class="nc-title">Progreso</div>
+      <div class="nc-desc">Volumen, fuerza estimada y récords</div>
+    </button>
+    <button class="nav-card" onclick="showView('perfil')">
+      <div class="nc-ico">⚙️</div>
+      <div class="nc-title">Mi perfil</div>
+      <div class="nc-desc">Tus datos y la rutina generada a medida</div>
+    </button>
+  </div>
+
+  <div class="section-title">Últimos entrenos</div>
+  <div id="home-recent"></div>
+
+  <div class="app-version" id="app-version"></div>
+</section>
+
+<!-- =========================================================
+     VISTA: ENTRENAR
+     ========================================================= -->
+<section class="view" id="view-entreno">
+
+<div class="app-bar">
+  <button class="ab-back" onclick="showView('home')" title="Volver al inicio">←</button>
+  <div style="flex:1">
+    <h1 class="ab-title">Entrenar</h1>
+    <div class="ab-sub">Doble progresión con estimación de e1RM</div>
+  </div>
+</div>
 
 <div class="toolbar">
   <label>Estrategia:
@@ -700,6 +1239,14 @@
 
 <div class="tabs" id="tabs"></div>
 <div id="sessions"></div>
+
+<div class="finish-bar" id="finish-bar">
+  <div class="fb-text">
+    <div class="fb-title">¿Terminaste el entreno?</div>
+    <div class="fb-sub" id="fb-sub">Guárdalo en el historial para que cuente en tus estadísticas.</div>
+  </div>
+  <button class="btn-primary" onclick="openSaveModal()">✅ Guardar entreno</button>
+</div>
 
 <div class="info-box">
   <details open>
@@ -733,12 +1280,84 @@
     <p><b>Superseries:</b> los ejercicios marcados con la misma letra aparecen con el distintivo azul <b>⇄ SS A</b> y una barra azul al lado. Significa que alternas entre ellos: una serie de cada uno con 15-20 s de transición, y el descanso completo al terminar la pareja. Cada ejercicio mantiene su propio registro de peso, reps y RIR por separado. Al pegar se marcan con el prefijo <code>&gt;A</code>; en el modo edición tienes un campo <b>Superserie</b> donde escribir la letra (o vaciarlo para desagrupar).</p>
 
     <p><b>Referencia técnica:</b> cada ejercicio lleva un botón <b>🎥</b> que abre una búsqueda de su técnica en YouTube. Si prefieres fijar un vídeo concreto, pega su URL en el campo <b>Enlace vídeo</b> del modo edición y el botón irá directo a él (se pone en verde cuando tiene enlace propio). No se incrustan vídeos dentro de la app para no romper el funcionamiento sin conexión.</p>
-    <p><b>Exportar / importar:</b> <b>⬇️ Exportar</b> descarga un JSON con tu rutina y todos tus registros (útil como copia de seguridad o para pasar entre móvil y ordenador). <b>⬆️ Importar</b> lo restaura. <b>🔄 Rutina PDF</b> vuelve a la rutina original del documento.</p>
+    <p><b>Exportar / importar:</b> <b>⬇️ Exportar</b> descarga un JSON con tu rutina, tus registros en curso, tu perfil y todo el historial de entrenos (útil como copia de seguridad o para pasar entre móvil y ordenador). <b>⬆️ Importar</b> lo restaura. <b>🔄 Rutina PDF</b> vuelve a la rutina original del documento.</p>
+    <p><b>Guardar el entreno:</b> al terminar pulsa <b>✅ Guardar entreno</b>. Se archiva una copia con la fecha, las series, el volumen y tu mejor e1RM de cada ejercicio, y a partir de ahí alimenta el <b>Historial</b> y el <b>Progreso</b>. Lo que queda escrito en esta pestaña es tu hoja de trabajo: sigue ahí para que el cálculo de la próxima sesión funcione, y lo sobrescribes la próxima vez que hagas este entreno.</p>
+    <p><b>Tu perfil:</b> en <b>⚙️ Perfil</b> respondes un cuestionario corto (edad, experiencia, objetivo, días, minutos por sesión y material) y la app te genera una rutina completa adaptada: elige el reparto (full body, torso/pierna o empuje/tirón/pierna según los días), el volumen de series por nivel, los rangos de reps y RIR por objetivo, y sólo ejercicios que puedas hacer con tu material. Si el entreno no cabe en tus minutos, empareja aislados en superseries y recorta por el final.</p>
     <p><b>RIR</b> = repeticiones en reserva (las que te quedarían antes del fallo).</p>
   </details>
 </div>
 
-<div class="app-version" id="app-version"></div>
+</section>
+
+<!-- =========================================================
+     VISTA: HISTORIAL
+     ========================================================= -->
+<section class="view" id="view-historial">
+
+<div class="app-bar">
+  <button class="ab-back" onclick="showView('home')" title="Volver al inicio">←</button>
+  <div style="flex:1">
+    <h1 class="ab-title">Historial</h1>
+    <div class="ab-sub" id="hist-sub">Cada día que has ido al gimnasio</div>
+  </div>
+</div>
+
+<div class="log-filter" id="hist-filter"></div>
+<div id="hist-list"></div>
+
+<div class="info-box" style="margin-top:18px">
+  <details>
+    <summary>Sobre el historial</summary>
+    <p>Cada vez que terminas de entrenar pulsa <b>✅ Guardar entreno</b> en la pestaña <b>Entrenar</b>. Se archiva una copia con la fecha, todas las series que registraste, el volumen total y tu mejor e1RM de cada ejercicio.</p>
+    <p>Los registros de la pestaña <b>Entrenar</b> son tu <i>hoja de trabajo</i>: se quedan ahí para que el cálculo de la próxima sesión siga funcionando, y los sobrescribes al volver a ese entreno. El historial es la copia permanente que alimenta las estadísticas.</p>
+    <p>Puedes <b>recuperar</b> un entreno guardado para volcarlo sobre la hoja de trabajo (útil si vaciaste la sesión por error) o <b>borrarlo</b>.</p>
+  </details>
+</div>
+</section>
+
+<!-- =========================================================
+     VISTA: PROGRESO / ESTADÍSTICAS
+     ========================================================= -->
+<section class="view" id="view-stats">
+
+<div class="app-bar">
+  <button class="ab-back" onclick="showView('home')" title="Volver al inicio">←</button>
+  <div style="flex:1">
+    <h1 class="ab-title">Progreso</h1>
+    <div class="ab-sub">Volumen, fuerza estimada y récords</div>
+  </div>
+</div>
+
+<div id="stats-body"></div>
+</section>
+
+<!-- =========================================================
+     VISTA: PERFIL
+     ========================================================= -->
+<section class="view" id="view-perfil">
+
+<div class="app-bar">
+  <button class="ab-back" onclick="showView('home')" title="Volver al inicio">←</button>
+  <div style="flex:1">
+    <h1 class="ab-title">Mi perfil</h1>
+    <div class="ab-sub">Tus datos y la rutina generada a medida</div>
+  </div>
+</div>
+
+<div id="perfil-body"></div>
+</section>
+
+<div class="toast" id="toast"></div>
+<!-- =========================================================
+     Navegación inferior
+     ========================================================= -->
+<nav class="bottom-nav" id="bottom-nav">
+  <button data-view="home"      onclick="showView('home')"><span class="nv-ico">🏠</span>Inicio</button>
+  <button data-view="entreno"   onclick="showView('entreno')"><span class="nv-ico">🏋️</span>Entrenar</button>
+  <button data-view="historial" onclick="showView('historial')"><span class="nv-ico">📅</span>Historial</button>
+  <button data-view="stats"     onclick="showView('stats')"><span class="nv-ico">📈</span>Progreso</button>
+  <button data-view="perfil"    onclick="showView('perfil')"><span class="nv-ico">⚙️</span>Perfil</button>
+</nav>
 
 <div class="update-banner" id="update-banner">
   <span>Nueva versión disponible</span>
@@ -765,6 +1384,36 @@
       <button onclick="closePasteModal()">Cancelar</button>
       <button id="paste-append" onclick="applyPasted('append')" disabled>➕ Añadir sesiones</button>
       <button id="paste-replace" class="warn" onclick="applyPasted('replace')" disabled>♻️ Reemplazar rutina</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="save-modal">
+  <div class="modal">
+    <h3>✅ Guardar entreno</h3>
+    <p class="modal-sub" id="save-modal-sub"></p>
+    <div class="save-list" id="save-list"></div>
+    <div class="field">
+      <label>Fecha</label>
+      <input type="date" id="save-date">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Duración <span class="hint">minutos, opcional</span></label>
+        <input type="number" id="save-duration" min="0" max="300" step="5" placeholder="45">
+      </div>
+      <div class="field">
+        <label>Peso corporal <span class="hint">kg, opcional</span></label>
+        <input type="number" id="save-bodyweight" min="0" max="300" step="0.1" placeholder="—">
+      </div>
+    </div>
+    <div class="field">
+      <label>Notas <span class="hint">cómo te has sentido, molestias, lo que sea</span></label>
+      <textarea id="save-notes" spellcheck="false" placeholder="Buenas sensaciones, el hombro bien…"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button onclick="closeSaveModal()">Cancelar</button>
+      <button id="save-confirm" class="warn" onclick="confirmSaveWorkout()">💾 Guardar en el historial</button>
     </div>
   </div>
 </div>
@@ -1050,7 +1699,7 @@ function resetRoutine() {
 }
 
 function exportRoutine() {
-  const data = { routine, state, exportedAt: new Date().toISOString() };
+  const data = { routine, state, profile, workouts, version: APP_VERSION, exportedAt: new Date().toISOString() };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -1080,7 +1729,24 @@ function importRoutine() {
         currentSession = routine.sessions[0]?.id;
         saveRoutine();
         saveData(true);
+
+        const traeHistorial = Array.isArray(data.workouts) && data.workouts.length;
+        if (traeHistorial || data.profile) {
+          const partes = [];
+          if (data.profile) partes.push("tu perfil");
+          if (traeHistorial) partes.push(`${data.workouts.length} entrenos del historial`);
+          if (confirm(`El archivo también trae ${partes.join(" y ")}.\n\n¿Restaurarlos? Sustituirán a los que tengas ahora en este dispositivo.`)) {
+            if (data.profile) { profile = data.profile; draftProfile = null; saveProfile(); }
+            if (traeHistorial) {
+              workouts = data.workouts;
+              workouts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+              saveWorkouts();
+            }
+          }
+        }
+
         buildAll();
+        renderHome(); renderHistorial(); renderStats(); renderPerfil();
         flash("Importado ✅");
       } catch (e) { alert("Error importando: " + e.message); }
     };
@@ -1742,6 +2408,7 @@ function handleInput(e) {
   const val = e.target.value === "" ? null : parseFloat(e.target.value);
   state[sid][exId][i][f] = val;
   computeExercise(sid, exId);
+  updateFinishBar();
   saveData(true);
 }
 
@@ -1765,13 +2432,1410 @@ function resetSession() {
 
 function flash(msg) {
   const el = document.getElementById("save-status");
-  el.textContent = msg;
-  setTimeout(() => { el.textContent = "Guardado automático"; }, 2000);
+  if (el) {
+    el.textContent = msg;
+    clearTimeout(flash._s);
+    flash._s = setTimeout(() => { el.textContent = "Guardado automático"; }, 2000);
+  }
+  const t = document.getElementById("toast");
+  if (t) {
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(flash._t);
+    flash._t = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+}
+
+
+// =========================================================
+// PERFIL DEL USUARIO + GENERADOR DE RUTINA
+// =========================================================
+const PROFILE_KEY = "rutina-torso-pierna-profile-v1";
+const LOG_KEY     = "rutina-torso-pierna-log-v1";
+const VIEW_KEY    = "rutina-torso-pierna-view-v1";
+
+let profile = null;      // null mientras no se complete el cuestionario
+let workouts = [];       // historial de entrenos guardados
+let currentView = "home";
+let draftProfile = null; // perfil en edición dentro del formulario
+
+const DIAS_SEMANA = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+const EXPERIENCIA = {
+  novato:        { label: "Menos de 6 meses",  setsP: 3, setsS: 2, setsA: 2, rirBump: 1 },
+  principiante:  { label: "6 a 12 meses",      setsP: 3, setsS: 3, setsA: 2, rirBump: 0 },
+  inter:         { label: "1 a 3 años",        setsP: 4, setsS: 3, setsA: 3, rirBump: 0 },
+  avanzado:      { label: "Más de 3 años",     setsP: 4, setsS: 3, setsA: 3, rirBump: 0 },
+};
+
+const OBJETIVOS = {
+  fuerza:      { label: "Ganar fuerza",        reps: { principal: [4, 6],  secundario: [6, 8],   aislado: [8, 12] },  rir: { principal: [2, 2], secundario: [2, 2],   aislado: [1, 2] }, restStep: 0 },
+  hipertrofia: { label: "Ganar músculo",       reps: { principal: [6, 8],  secundario: [8, 12],  aislado: [12, 15] }, rir: { principal: [2, 2], secundario: [1, 2],   aislado: [1, 2] }, restStep: 1 },
+  recomp:      { label: "Recomposición",       reps: { principal: [6, 8],  secundario: [8, 12],  aislado: [12, 15] }, rir: { principal: [2, 2], secundario: [1, 2],   aislado: [1, 2] }, restStep: 1 },
+  perdergrasa: { label: "Perder grasa",        reps: { principal: [8, 10], secundario: [10, 12], aislado: [12, 20] }, rir: { principal: [2, 2], secundario: [2, 2],   aislado: [1, 2] }, restStep: 2 },
+  salud:       { label: "Salud y mantenerme",  reps: { principal: [8, 10], secundario: [10, 12], aislado: [12, 15] }, rir: { principal: [3, 3], secundario: [2, 3],   aislado: [2, 2] }, restStep: 1 },
+};
+
+// Escalera de descansos: si el entreno no cabe en el tiempo disponible se baja
+// un peldaño antes de tocar los ejercicios.
+const ESCALERA_DESCANSO = {
+  principal:  ["3 min", "2-3 min", "2 min", "90 s"],
+  secundario: ["2-3 min", "90 s", "75 s", "60 s"],
+  aislado:    ["90 s", "60 s", "45 s", "40 s"],
+};
+
+const MATERIAL = {
+  corporal:   { label: "Sólo peso corporal", lvl: 0 },
+  casa:       { label: "Casa con mancuernas", lvl: 1 },
+  gymbasico:  { label: "Gimnasio básico (barras y poleas)", lvl: 2 },
+  gym:        { label: "Gimnasio completo", lvl: 3 },
+};
+
+const ZONAS = {
+  pecho:    "Pecho",
+  espalda:  "Espalda",
+  hombro:   "Hombros",
+  brazos:   "Brazos",
+  pierna:   "Piernas",
+  gluteo:   "Glúteo",
+  core:     "Core",
+};
+
+// Catálogo: [nombre, nivel mínimo de material, incremento kg, tipo]
+// nivel: 0 peso corporal · 1 mancuernas en casa · 2 barras y poleas · 3 máquinas
+const EJERCICIOS = {
+  pecho_h: [
+    ["Flexiones", 0, 1.25, "comp"],
+    ["Press banca con mancuernas", 1, 2.5, "comp"],
+    ["Press banca con barra", 2, 2.5, "comp"],
+    ["Press pecho en máquina", 3, 2.5, "comp"],
+  ],
+  pecho_i: [
+    ["Flexiones con pies elevados", 0, 1.25, "comp"],
+    ["Press inclinado con mancuernas", 1, 2.5, "comp"],
+    ["Press inclinado con barra", 2, 2.5, "comp"],
+    ["Press inclinado en máquina", 3, 2.5, "comp"],
+  ],
+  pecho_ap: [
+    ["Flexiones diamante", 0, 1.25, "iso"],
+    ["Aperturas con mancuernas", 1, 1.25, "iso"],
+    ["Aperturas en polea", 2, 1.25, "iso"],
+    ["Contractora de pecho (peck deck)", 3, 2.5, "iso"],
+  ],
+  hombro_v: [
+    ["Flexiones pike", 0, 1.25, "comp"],
+    ["Press hombros con mancuernas", 1, 2.5, "comp"],
+    ["Press militar con barra", 2, 2.5, "comp"],
+    ["Press hombros en máquina", 3, 2.5, "comp"],
+  ],
+  espalda_v: [
+    ["Dominadas", 1, 1.25, "comp"],
+    ["Jalón al pecho en polea", 2, 2.5, "comp"],
+    ["Jalón agarre neutro", 2, 2.5, "comp"],
+    ["Dominadas asistidas en máquina", 3, 2.5, "comp"],
+  ],
+  espalda_h: [
+    ["Remo invertido", 0, 1.25, "comp"],
+    ["Remo con mancuerna a una mano", 1, 2.5, "comp"],
+    ["Remo con barra", 2, 2.5, "comp"],
+    ["Remo sentado en polea", 2, 2.5, "comp"],
+    ["Remo con pecho apoyado", 3, 2.5, "comp"],
+  ],
+  cuadriceps: [
+    ["Sentadilla con peso corporal", 0, 1.25, "comp"],
+    ["Sentadilla goblet con mancuerna", 1, 2.5, "comp"],
+    ["Zancadas con mancuernas", 1, 2.5, "comp"],
+    ["Sentadilla con barra", 2, 2.5, "comp"],
+    ["Prensa de piernas", 3, 5, "comp"],
+    ["Sentadilla hack", 3, 5, "comp"],
+    ["Extensión de cuádriceps", 3, 2.5, "iso"],
+  ],
+  femoral: [
+    ["Puente de glúteo a una pierna", 0, 1.25, "comp"],
+    ["Peso muerto rumano con mancuernas", 1, 2.5, "comp"],
+    ["Peso muerto rumano con barra", 2, 2.5, "comp"],
+    ["Curl femoral tumbado", 3, 2.5, "iso"],
+    ["Curl femoral sentado", 3, 2.5, "iso"],
+  ],
+  gluteo: [
+    ["Patada de glúteo en suelo", 0, 1.25, "iso"],
+    ["Hip thrust con mancuerna", 1, 2.5, "comp"],
+    ["Hip thrust con barra", 2, 2.5, "comp"],
+    ["Patada de glúteo en polea", 2, 1.25, "iso"],
+    ["Abductores en máquina", 3, 2.5, "iso"],
+  ],
+  gemelo: [
+    ["Elevación de gemelo de pie", 0, 1.25, "iso"],
+    ["Gemelo con mancuerna", 1, 2.5, "iso"],
+    ["Gemelo de pie en máquina", 3, 2.5, "iso"],
+    ["Gemelo sentado", 3, 2.5, "iso"],
+  ],
+  biceps: [
+    ["Curl con mancuernas", 1, 1.25, "iso"],
+    ["Curl martillo", 1, 1.25, "iso"],
+    ["Curl con barra EZ", 2, 1.25, "iso"],
+    ["Curl Scott", 2, 1.25, "iso"],
+    ["Curl en polea", 2, 1.25, "iso"],
+  ],
+  triceps: [
+    ["Fondos en banco", 0, 1.25, "comp"],
+    ["Extensión de tríceps con mancuerna", 1, 1.25, "iso"],
+    ["Fondos en paralelas", 1, 1.25, "comp"],
+    ["Extensión de tríceps en polea con cuerda", 2, 1.25, "iso"],
+    ["Press francés", 2, 1.25, "iso"],
+    ["Extensión de tríceps sobre cabeza en polea", 2, 1.25, "iso"],
+  ],
+  lateral: [
+    ["Elevaciones laterales con botellas", 0, 1.25, "iso"],
+    ["Elevaciones laterales con mancuernas", 1, 1.25, "iso"],
+    ["Elevaciones laterales en polea", 2, 1.25, "iso"],
+    ["Elevaciones laterales en máquina", 3, 2.5, "iso"],
+  ],
+  posterior: [
+    ["Pájaros en suelo", 0, 1.25, "iso"],
+    ["Pájaros con mancuernas", 1, 1.25, "iso"],
+    ["Face pulls en polea", 2, 1.25, "iso"],
+    ["Pájaros en máquina", 3, 2.5, "iso"],
+  ],
+  core: [
+    ["Plancha abdominal", 0, 1.25, "iso"],
+    ["Rueda abdominal", 1, 1.25, "iso"],
+    ["Elevaciones de piernas colgado", 1, 1.25, "iso"],
+    ["Crunch en polea", 2, 2.5, "iso"],
+  ],
+};
+
+// Zona muscular de cada categoría (para estadísticas y prioridades)
+const CAT_ZONA = {
+  pecho_h: "pecho", pecho_i: "pecho", pecho_ap: "pecho",
+  espalda_v: "espalda", espalda_h: "espalda",
+  hombro_v: "hombro", lateral: "hombro", posterior: "hombro",
+  biceps: "brazos", triceps: "brazos",
+  cuadriceps: "pierna", femoral: "pierna", gemelo: "pierna",
+  gluteo: "gluteo",
+  core: "core",
+};
+
+const ZONA_EXTRA = {
+  pecho: ["pecho_ap", "pecho_i"],
+  espalda: ["espalda_h", "espalda_v"],
+  hombro: ["lateral", "posterior"],
+  brazos: ["biceps", "triceps"],
+  pierna: ["cuadriceps", "femoral"],
+  gluteo: ["gluteo"],
+  core: ["core"],
+};
+
+const PATRONES = {
+  full_a:   [["pecho_h","principal"],["espalda_v","principal"],["cuadriceps","principal"],["femoral","secundario"],["hombro_v","secundario"],["biceps","aislado"],["triceps","aislado"]],
+  full_b:   [["pecho_i","principal"],["espalda_h","principal"],["femoral","principal"],["cuadriceps","secundario"],["lateral","aislado"],["triceps","aislado"],["biceps","aislado"]],
+  full_c:   [["hombro_v","principal"],["espalda_v","principal"],["cuadriceps","principal"],["pecho_h","secundario"],["gluteo","secundario"],["posterior","aislado"],["core","aislado"]],
+  torso_a:  [["pecho_h","principal"],["espalda_v","principal"],["hombro_v","secundario"],["espalda_h","secundario"],["biceps","aislado"],["triceps","aislado"],["lateral","aislado"]],
+  torso_b:  [["pecho_i","principal"],["espalda_h","principal"],["hombro_v","secundario"],["espalda_v","secundario"],["triceps","aislado"],["biceps","aislado"],["posterior","aislado"]],
+  pierna_a: [["cuadriceps","principal"],["femoral","secundario"],["gluteo","secundario"],["cuadriceps","aislado","iso"],["gemelo","aislado"],["core","aislado"]],
+  pierna_b: [["femoral","principal"],["cuadriceps","secundario"],["gluteo","secundario"],["femoral","aislado","iso"],["gemelo","aislado"],["core","aislado"]],
+  empuje_a: [["pecho_h","principal"],["hombro_v","secundario"],["pecho_i","secundario"],["pecho_ap","aislado"],["lateral","aislado"],["triceps","aislado"]],
+  empuje_b: [["hombro_v","principal"],["pecho_i","secundario"],["pecho_h","secundario"],["lateral","aislado"],["triceps","aislado"],["posterior","aislado"]],
+  tiron_a:  [["espalda_v","principal"],["espalda_h","secundario"],["espalda_v","secundario"],["posterior","aislado"],["biceps","aislado"],["core","aislado"]],
+  tiron_b:  [["espalda_h","principal"],["espalda_v","secundario"],["espalda_h","secundario"],["biceps","aislado"],["posterior","aislado"],["core","aislado"]],
+  brazos:   [["biceps","secundario"],["triceps","secundario"],["lateral","secundario"],["biceps","aislado"],["triceps","aislado"],["posterior","aislado"]],
+};
+
+function buildSplit(days, exp) {
+  if (days <= 2) return [["Full body A", "full_a"], ["Full body B", "full_b"]];
+  if (days === 3) {
+    return exp === "novato" || exp === "principiante"
+      ? [["Full body A", "full_a"], ["Full body B", "full_b"], ["Full body C", "full_c"]]
+      : [["Torso", "torso_a"], ["Pierna", "pierna_a"], ["Full body", "full_b"]];
+  }
+  if (days === 4) return [["Torso A", "torso_a"], ["Pierna A", "pierna_a"], ["Torso B", "torso_b"], ["Pierna B", "pierna_b"]];
+  if (days === 5) return [["Torso A", "torso_a"], ["Pierna A", "pierna_a"], ["Torso B", "torso_b"], ["Pierna B", "pierna_b"], ["Brazos y hombro", "brazos"]];
+  return [["Empuje A", "empuje_a"], ["Tirón A", "tiron_a"], ["Pierna A", "pierna_a"], ["Empuje B", "empuje_b"], ["Tirón B", "tiron_b"], ["Pierna B", "pierna_b"]];
+}
+
+function splitName(days, exp) {
+  if (days <= 2) return "Full body ×2";
+  if (days === 3) return (exp === "novato" || exp === "principiante") ? "Full body ×3" : "Torso / Pierna / Full body";
+  if (days === 4) return "Torso / Pierna ×2";
+  if (days === 5) return "Torso / Pierna ×2 + brazos";
+  return "Empuje / Tirón / Pierna ×2";
+}
+
+// Cuánto vale cada ejercicio como movimiento principal. Los básicos con barra
+// mandan; las máquinas puntúan alto como accesorio pero no como primer ejercicio.
+const RANGO_PRINCIPAL = {
+  "Press banca con barra": 10, "Press banca con mancuernas": 8, "Press pecho en máquina": 6, "Flexiones": 3,
+  "Press inclinado con barra": 9, "Press inclinado con mancuernas": 8, "Press inclinado en máquina": 6, "Flexiones con pies elevados": 3,
+  "Press militar con barra": 9, "Press hombros con mancuernas": 8, "Press hombros en máquina": 6, "Flexiones pike": 3,
+  "Dominadas": 10, "Jalón al pecho en polea": 8, "Jalón agarre neutro": 7, "Dominadas asistidas en máquina": 6,
+  "Remo con barra": 10, "Remo sentado en polea": 8, "Remo con pecho apoyado": 7, "Remo con mancuerna a una mano": 7, "Remo invertido": 4,
+  "Sentadilla con barra": 10, "Prensa de piernas": 8, "Sentadilla hack": 8, "Sentadilla goblet con mancuerna": 5, "Zancadas con mancuernas": 5, "Sentadilla con peso corporal": 2,
+  "Peso muerto rumano con barra": 10, "Peso muerto rumano con mancuernas": 7, "Puente de glúteo a una pierna": 3,
+  "Hip thrust con barra": 9, "Hip thrust con mancuerna": 6,
+  "Fondos en paralelas": 7, "Fondos en banco": 4,
+};
+
+// Elige el mejor ejercicio disponible con el material del usuario para ese rol:
+// compuestos (y los mejor valorados) de principal, aislamientos de accesorio.
+// La variante rota entre sesiones para que A y B no salgan idénticas.
+function pickExercise(cat, lvl, variant, used, role, preferType) {
+  const pool = (EJERCICIOS[cat] || []).filter(e => e[1] <= lvl);
+  if (!pool.length) return null;
+  const wantIso = preferType === "iso" || (!preferType && role === "aislado");
+  const wantComp = preferType === "comp" || (!preferType && role !== "aislado");
+
+  const preferida = pool.filter(e => wantIso ? e[3] === "iso" : (wantComp ? e[3] === "comp" : true));
+  const orden = list => wantIso
+    ? [...list].sort((a, b) => b[1] - a[1])                                  // aislados: lo más específico
+    : [...list].sort((a, b) => (RANGO_PRINCIPAL[b[0]] ?? 5) - (RANGO_PRINCIPAL[a[0]] ?? 5));
+
+  // Sin repetir dentro de la sesión: primero del tipo que toca, luego de todo
+  const libresPref = preferida.filter(e => !used.has(e[0]));
+  const libresAny  = pool.filter(e => !used.has(e[0]));
+  const list = libresPref.length ? libresPref
+             : (libresAny.length ? libresAny
+             : (preferida.length ? preferida : pool));
+
+  const sorted = orden(list);
+  const top = sorted.slice(0, Math.min(sorted.length, wantIso ? 3 : 2));
+  return top[variant % top.length];
+}
+
+function restSeconds(rest) {
+  const nums = (String(rest).match(/\d+(?:[.,]\d+)?/g) || []).map(n => parseFloat(n.replace(",", ".")));
+  if (!nums.length) return 90;
+  const med = (Math.min(...nums) + Math.max(...nums)) / 2;   // "2-3 min" -> 2,5 min
+  return /min/i.test(rest) ? med * 60 : med;
+}
+
+const SEG_SERIE = 30;          // segundos de trabajo efectivo por serie
+const CALENTAMIENTO_MIN = 6;   // calentamiento + transiciones
+
+function estimateMinutes(exercises) {
+  let sec = 0;
+  const seen = new Set();
+  exercises.forEach(ex => {
+    const rest = restSeconds(ex.rest);
+    if (ex.group) {
+      if (seen.has(ex.group)) return;        // la pareja se cuenta una sola vez
+      seen.add(ex.group);
+      const pair = exercises.filter(e => e.group === ex.group);
+      const sets = Math.max(...pair.map(e => e.sets));
+      sec += sets * (pair.length * SEG_SERIE + 20 + rest);
+    } else {
+      sec += ex.sets * (SEG_SERIE + rest);
+    }
+  });
+  return Math.round(sec / 60) + CALENTAMIENTO_MIN;
+}
+
+function generateRoutine(p) {
+  const expCfg  = EXPERIENCIA[p.experience] || EXPERIENCIA.inter;
+  const goalCfg = OBJETIVOS[p.goal] || OBJETIVOS.hipertrofia;
+  const lvl     = (MATERIAL[p.equipment] || MATERIAL.gym).lvl;
+  const mayor   = (+p.age || 30) >= 55;
+  const rirBump = expCfg.rirBump + (mayor ? 1 : 0);
+
+  const setsFor = { principal: expCfg.setsP, secundario: expCfg.setsS, aislado: expCfg.setsA };
+  if (mayor) setsFor.principal = Math.min(setsFor.principal, 3);
+
+  const restAt = step => ({
+    principal:  ESCALERA_DESCANSO.principal[Math.min(step, 2)],   // nunca por debajo de 2 min
+    secundario: ESCALERA_DESCANSO.secundario[Math.min(step, 3)],
+    aislado:    ESCALERA_DESCANSO.aislado[Math.min(step, 3)],
+  });
+  const split = buildSplit(p.days, p.experience);
+  const focus = Array.isArray(p.focus) ? p.focus : [];
+  const notes = [];
+
+  const varCount = {};   // alterna variantes entre sesiones
+  const sessions = split.map(([name, patKey], si) => {
+    let pattern = [...(PATRONES[patKey] || PATRONES.full_a)];
+
+    // Prioridades del usuario: un aislado extra de la zona elegida
+    focus.forEach(z => {
+      const cats = (ZONA_EXTRA[z] || []).filter(c => pattern.some(e => e[0] === c));
+      if (cats.length) pattern.push([cats[si % cats.length], "aislado"]);
+    });
+
+    const used = new Set();
+    let exercises = pattern.map(([cat, role, preferType]) => {
+      const vkey = cat + (role === "aislado" ? ":i" : ":c");
+      const variant = varCount[vkey] || 0;
+      varCount[vkey] = variant + 1;
+      const pick = pickExercise(cat, lvl, variant, used, role, preferType);
+      if (!pick) return null;
+      used.add(pick[0]);
+      const [reMin, reMax] = goalCfg.reps[role];
+      const [riMin, riMax] = goalCfg.rir[role];
+      return {
+        id: newId("ex"),
+        name: pick[0],
+        sets: setsFor[role],
+        repsMin: reMin, repsMax: reMax,
+        rirMin: Math.min(riMin + rirBump, 4),
+        rirMax: Math.min(riMax + rirBump, 4),
+        rest: restAt(goalCfg.restStep)[role],
+        inc: pick[2],
+        group: null,
+        media: null,
+        cat, role,
+      };
+    }).filter(Boolean);
+
+    // ---- ajuste al tiempo disponible ----
+    // 1) acortar descansos, 2) emparejar aislados en superseries, 3) recortar.
+    const budget = +p.minutes || 60;
+    const techo = budget * 1.10;               // margen razonable
+    const minEjercicios = budget >= 60 ? 5 : 4;
+
+    let step = goalCfg.restStep;
+    const bajarDescansos = tope => {
+      while (estimateMinutes(exercises) > techo && step < tope) {
+        step++;
+        const r = restAt(step);
+        exercises.forEach(e => { e.rest = r[e.role]; });
+      }
+    };
+
+    bajarDescansos(2);                       // hasta 2 min en los básicos, no menos
+
+    if (estimateMinutes(exercises) > techo) {
+      const isoIdx = exercises.map((e, i) => e.role === "aislado" ? i : -1).filter(i => i >= 0);
+      let letter = 0;
+      for (let k = 0; k + 1 < isoIdx.length && estimateMinutes(exercises) > techo; k += 2) {
+        const g = String.fromCharCode(65 + letter++);
+        exercises[isoIdx[k]].group = g;
+        exercises[isoIdx[k + 1]].group = g;
+      }
+      if (letter > 0) notes.push(`${name}: ${letter === 1 ? "un par de aislados emparejados" : letter + " parejas de aislados emparejadas"} en superserie.`);
+    }
+
+    bajarDescansos(3);                       // último recurso antes de recortar
+    if (step > goalCfg.restStep) notes.push(`${name}: descansos acortados para caber en ${budget} min.`);
+
+    let cut = 0;
+    while (estimateMinutes(exercises) > techo && exercises.length > minEjercicios) {
+      const last = exercises[exercises.length - 1];
+      if (last.group) exercises.filter(e => e.group === last.group).forEach(e => { e.group = null; });
+      exercises.pop();
+      cut++;
+    }
+    if (cut) notes.push(`${name}: ${cut} ${cut === 1 ? "ejercicio recortado" : "ejercicios recortados"} por tiempo.`);
+
+    // Si sobra bastante tiempo, aprovecharlo con una serie más en los básicos
+    let added = 0;
+    if (!cut && estimateMinutes(exercises) < budget * 0.8) {
+      exercises.filter(e => e.role === "principal" && e.sets < 5).forEach(e => { e.sets++; added++; });
+    }
+    if (!cut && estimateMinutes(exercises) < budget * 0.8) {
+      exercises.filter(e => e.role === "secundario" && e.sets < 4).forEach(e => { e.sets++; added++; });
+    }
+    if (added) notes.push(`${name}: ${added} ${added === 1 ? "serie añadida" : "series añadidas"} porque te sobra tiempo.`);
+
+    const esFuerza = p.goal === "fuerza";
+    return {
+      id: newId("s"),
+      name,
+      tag: esFuerza ? "Fuerza" : "Hipertrofia",
+      tagClass: esFuerza ? "fuerza" : "hipertrofia",
+      exercises,
+      estMin: estimateMinutes(exercises),
+    };
+  });
+
+  return { sessions, notes, generatedAt: new Date().toISOString(), fromProfile: true };
+}
+
+// ---------- persistencia del perfil ----------
+function saveProfile() {
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
+  catch (e) { console.warn("saveProfile:", e); }
+}
+function loadProfile() {
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === "object") return p;
+    }
+  } catch (e) { console.warn("loadProfile:", e); }
+  return null;
+}
+
+function defaultProfile() {
+  return {
+    name: "", age: null, sex: "", height: null, weight: null,
+    experience: "", days: 4, weekdays: [1, 2, 4, 5], minutes: 60,
+    goal: "", equipment: "", focus: [], limits: "",
+  };
+}
+
+function profileComplete(p) {
+  return !!(p && p.experience && p.goal && p.equipment && p.days);
+}
+
+// ---------- formulario ----------
+function renderPerfil() {
+  const body = document.getElementById("perfil-body");
+  if (!body) return;
+  if (!draftProfile) draftProfile = profile ? deepClone(profile) : defaultProfile();
+  const p = draftProfile;
+  const esNuevo = !profileComplete(profile);
+
+  const chipRow = (field, opts, multi) => `<div class="chips">` + Object.entries(opts).map(([k, v]) => {
+    const sel = multi ? (p[field] || []).includes(k) : p[field] === k;
+    const label = typeof v === "string" ? v : v.label;
+    return `<button type="button" class="chip wide${sel ? " sel" : ""}" onclick="pickField('${field}','${k}',${!!multi})">${escapeHtml(label)}</button>`;
+  }).join("") + `</div>`;
+
+  body.innerHTML = `
+    ${esNuevo ? `
+    <div class="form-card" style="border-color:var(--accent)">
+      <h3>👋 Vamos a montar tu rutina</h3>
+      <p class="fc-help">Responde estas preguntas y la app te genera un plan ajustado a tus días, tu tiempo, tu material y tu nivel. Podrás retocar cualquier cosa después, ejercicio a ejercicio.</p>
+      <p class="fc-help" style="margin-bottom:12px">Nada se sustituye hasta que pulses <b>Generar mi rutina</b> al final, así que puedes rellenarlo sólo para guardar tus datos y seguir con la rutina que ya tienes.</p>
+      <div class="form-actions">
+        <button class="btn-ghost" onclick="showView('entreno')">Ahora no, ir a mi rutina</button>
+      </div>
+    </div>` : `
+    <div class="profile-summary" id="perfil-resumen">${profileSummaryHtml()}</div>`}
+
+    <div class="form-card">
+      <h3>Sobre ti</h3>
+      <p class="fc-help">La edad ajusta el margen de seguridad (a partir de 55 se trabaja con un RIR algo más alto y menos series en los básicos). El peso corporal se usa como punto de partida en las estadísticas.</p>
+      <div class="field">
+        <label>Nombre <span class="hint">opcional, sólo para saludarte</span></label>
+        <input type="text" id="f-name" value="${escapeHtml(p.name || "")}" placeholder="Tu nombre" autocomplete="off">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Edad</label>
+          <input type="number" id="f-age" min="12" max="99" value="${p.age ?? ""}" placeholder="30" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label>Sexo</label>
+          <select id="f-sex">
+            <option value=""${!p.sex ? " selected" : ""}>Prefiero no decirlo</option>
+            <option value="h"${p.sex === "h" ? " selected" : ""}>Hombre</option>
+            <option value="m"${p.sex === "m" ? " selected" : ""}>Mujer</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Altura <span class="hint">cm</span></label>
+          <input type="number" id="f-height" min="120" max="230" value="${p.height ?? ""}" placeholder="175" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label>Peso <span class="hint">kg</span></label>
+          <input type="number" id="f-weight" min="30" max="250" step="0.1" value="${p.weight ?? ""}" placeholder="75" inputmode="decimal">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>Tu experiencia</h3>
+      <p class="fc-help">Cuánto tiempo llevas entrenando con pesas de forma regular. Define el volumen de series y el margen de RIR: menos de 6 meses trabaja más lejos del fallo para asentar la técnica.</p>
+      <div class="field">${chipRow("experience", EXPERIENCIA, false)}</div>
+    </div>
+
+    <div class="form-card">
+      <h3>Tu objetivo</h3>
+      <p class="fc-help">Marca los rangos de repeticiones, el RIR y los descansos de todo el plan.</p>
+      <div class="field">${chipRow("goal", OBJETIVOS, false)}</div>
+    </div>
+
+    <div class="form-card">
+      <h3>Días y tiempo</h3>
+      <p class="fc-help">Con 2-3 días se trabaja a cuerpo completo; con 4, torso/pierna; con 6, empuje/tirón/pierna. El tiempo por sesión recorta o empareja ejercicios en superseries para que el entreno quepa de verdad.</p>
+      <div class="field">
+        <label>Días por semana</label>
+        <div class="days-row">
+          ${[2,3,4,5,6].map(d => `<button type="button" class="day-chip${p.days === d ? " sel" : ""}" onclick="pickDays(${d})">${d}</button>`).join("")}
+        </div>
+      </div>
+      <div class="field">
+        <label>Qué días sueles ir <span class="hint">para avisarte en la pantalla de inicio</span></label>
+        <div class="days-row">
+          ${DIAS_SEMANA.map((d, i) => `<button type="button" class="day-chip${(p.weekdays || []).includes(i) ? " sel" : ""}" onclick="toggleWeekday(${i})">${d}</button>`).join("")}
+        </div>
+      </div>
+      <div class="field">
+        <label>Minutos por sesión</label>
+        <div class="days-row">
+          ${[30,45,60,75,90].map(m => `<button type="button" class="day-chip${p.minutes === m ? " sel" : ""}" onclick="pickMinutes(${m})">${m}'</button>`).join("")}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>Material disponible</h3>
+      <p class="fc-help">Sólo se eligen ejercicios que puedas hacer de verdad con lo que tengas.</p>
+      <div class="field">${chipRow("equipment", MATERIAL, false)}</div>
+    </div>
+
+    <div class="form-card">
+      <h3>Prioridades y avisos</h3>
+      <p class="fc-help">Opcional. Cada zona marcada añade un ejercicio de aislamiento extra a las sesiones donde encaje.</p>
+      <div class="field">
+        <label>Zonas a priorizar <span class="hint">puedes marcar varias</span></label>
+        ${chipRow("focus", ZONAS, true)}
+      </div>
+      <div class="field">
+        <label>Lesiones o limitaciones <span class="hint">no filtra ejercicios automáticamente: es un recordatorio para ti al revisar el plan</span></label>
+        <textarea id="f-limits" spellcheck="false" placeholder="Hombro derecho delicado, evitar press militar con barra…">${escapeHtml(p.limits || "")}</textarea>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>Plan que se generará</h3>
+      <div class="plan-preview" id="plan-preview">${planPreviewHtml()}</div>
+      <div class="form-actions" style="margin-top:14px">
+        <button class="btn-primary" onclick="applyGeneratedRoutine()">${esNuevo ? "🎯 Generar mi rutina" : "♻️ Regenerar la rutina"}</button>
+        <button class="btn-ghost" onclick="saveProfileOnly()">💾 Guardar sólo los datos</button>
+      </div>
+      ${!esNuevo ? `<p class="fc-help" style="margin:14px 0 0 0">Regenerar <b>sustituye la rutina actual</b> y los registros en curso de la pestaña Entrenar. Tu historial guardado y tus estadísticas no se tocan.</p>` : ""}
+    </div>
+  `;
+
+  ["f-name","f-age","f-sex","f-height","f-weight","f-limits"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", readProfileInputs);
+    if (el && el.tagName === "SELECT") el.addEventListener("change", readProfileInputs);
+  });
+}
+
+function readProfileInputs() {
+  const g = id => document.getElementById(id);
+  const p = draftProfile;
+  if (g("f-name"))   p.name = g("f-name").value.trim();
+  if (g("f-age"))    p.age = num(g("f-age").value);
+  if (g("f-sex"))    p.sex = g("f-sex").value;
+  if (g("f-height")) p.height = num(g("f-height").value);
+  if (g("f-weight")) p.weight = num(g("f-weight").value);
+  if (g("f-limits")) p.limits = g("f-limits").value;
+}
+
+function pickField(field, value, multi) {
+  readProfileInputs();
+  if (multi) {
+    const arr = draftProfile[field] || [];
+    draftProfile[field] = arr.includes(value) ? arr.filter(v => v !== value) : [...arr, value];
+  } else {
+    draftProfile[field] = value;
+  }
+  renderPerfil();
+}
+function pickDays(d) {
+  readProfileInputs();
+  draftProfile.days = d;
+  const base = { 2: [1,4], 3: [1,3,5], 4: [1,2,4,5], 5: [1,2,3,4,5], 6: [1,2,3,4,5,6] };
+  draftProfile.weekdays = base[d] || [1,2,4,5];
+  renderPerfil();
+}
+function pickMinutes(m) { readProfileInputs(); draftProfile.minutes = m; renderPerfil(); }
+function toggleWeekday(i) {
+  readProfileInputs();
+  const arr = draftProfile.weekdays || [];
+  draftProfile.weekdays = arr.includes(i) ? arr.filter(v => v !== i) : [...arr, i].sort();
+  renderPerfil();
+}
+
+function planPreviewHtml() {
+  const p = draftProfile;
+  if (!profileComplete(p)) {
+    const falta = [];
+    if (!p.experience) falta.push("tu experiencia");
+    if (!p.goal) falta.push("tu objetivo");
+    if (!p.equipment) falta.push("el material");
+    return `<div class="pp-line">Marca ${falta.join(", ")} para ver el plan.</div>`;
+  }
+  const r = generateRoutine(p);
+  const totalEx = r.sessions.reduce((n, s) => n + s.exercises.length, 0);
+  const totalSets = r.sessions.reduce((n, s) => n + s.exercises.reduce((m, e) => m + e.sets, 0), 0);
+  return `
+    <div class="pp-line" style="margin-bottom:10px">
+      <b>${splitName(p.days, p.experience)}</b> · ${r.sessions.length} sesiones ·
+      ${totalEx} ejercicios · ${totalSets} series por ciclo
+    </div>
+    ${r.sessions.map(s => `
+      <div class="pp-session">
+        <span><b>${escapeHtml(s.name)}</b> · ${s.exercises.length} ej.</span>
+        <span>~${s.estMin} min</span>
+      </div>
+    `).join("")}
+    ${r.notes.length ? `<div class="pp-line" style="margin-top:10px;color:var(--warn)">⚠️ ${r.notes.map(escapeHtml).join("<br>⚠️ ")}</div>` : ""}
+    ${p.limits ? `<div class="pp-line" style="margin-top:10px">📌 Revisa el plan teniendo en cuenta: ${escapeHtml(p.limits)}</div>` : ""}
+  `;
+}
+
+function profileSummaryHtml() {
+  const p = profile;
+  if (!p) return "";
+  const items = [
+    ["Objetivo", (OBJETIVOS[p.goal] || {}).label || "—"],
+    ["Nivel", (EXPERIENCIA[p.experience] || {}).label || "—"],
+    ["Rutina", splitName(p.days, p.experience)],
+    ["Sesión", `${p.minutes || 60} min`],
+    ["Material", (MATERIAL[p.equipment] || {}).label || "—"],
+    ["Días", (p.weekdays || []).length ? (p.weekdays || []).map(i => DIAS_SEMANA[i]).join(" · ") : `${p.days}/semana`],
+  ];
+  if (p.age) items.unshift(["Edad", `${p.age} años`]);
+  if (p.weight) items.push(["Peso", `${p.weight} kg`]);
+  return items.map(([k, v]) => `
+    <div class="ps-item"><div class="ps-k">${k}</div><div class="ps-v">${escapeHtml(String(v))}</div></div>
+  `).join("");
+}
+
+function saveProfileOnly() {
+  readProfileInputs();
+  profile = deepClone(draftProfile);
+  profile.updatedAt = new Date().toISOString();
+  saveProfile();
+  renderPerfil();
+  renderHome();
+  flash("Perfil guardado ✅");
+}
+
+function applyGeneratedRoutine() {
+  readProfileInputs();
+  if (!profileComplete(draftProfile)) {
+    alert("Faltan datos: marca tu experiencia, tu objetivo y el material disponible.");
+    return;
+  }
+  const yaHabia = profileComplete(profile);
+  if (yaHabia && !confirm("Esto sustituye tu rutina actual y los registros en curso de la pestaña Entrenar.\n\nTu historial guardado y tus estadísticas se mantienen.\n\n¿Continuar?")) return;
+
+  profile = deepClone(draftProfile);
+  profile.updatedAt = new Date().toISOString();
+  saveProfile();
+
+  const gen = generateRoutine(profile);
+  routine = { sessions: gen.sessions.map(s => ({ id: s.id, name: s.name, tag: s.tag, tagClass: s.tagClass, exercises: s.exercises })) };
+  assignMissingIds(routine);
+  saveRoutine();
+
+  state = {};
+  openExercises = {};
+  currentSession = routine.sessions[0]?.id;
+  saveData(true);
+  buildAll();
+  renderPerfil();
+  renderHome();
+  showView("entreno");
+  flash("Rutina generada ✅");
+}
+
+// =========================================================
+// HISTORIAL DE ENTRENOS
+// =========================================================
+function saveWorkouts() {
+  try { localStorage.setItem(LOG_KEY, JSON.stringify(workouts)); }
+  catch (e) { flash("Error al guardar el historial: " + e.message); }
+}
+function loadWorkouts() {
+  try {
+    const raw = localStorage.getItem(LOG_KEY);
+    if (raw) {
+      const w = JSON.parse(raw);
+      if (Array.isArray(w)) return w;
+    }
+  } catch (e) { console.warn("loadWorkouts:", e); }
+  return [];
+}
+
+function parseDate(s) {
+  const [y, m, d] = String(s).split("-").map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
+function fmtDate(dt) {
+  return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+}
+function mondayOf(dt) {
+  const d = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+}
+function normName(n) {
+  return String(n || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+}
+function fmtKg(v) {
+  return (Math.round(v * 100) / 100).toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1");
+}
+function fmtVol(kg) {
+  if (kg >= 1000) return (kg / 1000).toFixed(kg >= 10000 ? 0 : 1) + " t";
+  return Math.round(kg) + " kg";
+}
+
+// Fotografía de lo registrado ahora mismo en una sesión
+function sessionSnapshot(sid) {
+  const s = getSession(sid);
+  if (!s) return null;
+  const exercises = [];
+  let totalSets = 0, totalVolume = 0;
+  s.exercises.forEach(ex => {
+    const st = state[sid]?.[ex.id] || {};
+    const sets = [];
+    for (let i = 0; i < ex.sets; i++) {
+      const w = num(st[i]?.w), r = num(st[i]?.r), rir = num(st[i]?.rir);
+      if (w === null || r === null) continue;
+      sets.push({ w, r, rir: rir === null ? null : rir });
+    }
+    if (!sets.length) return;
+    const volume = sets.reduce((n, x) => n + x.w * x.r, 0);
+    const bestE1rm = Math.max(...sets.map(x => e1rm(x.w, x.r, x.rir ?? 0)));
+    exercises.push({
+      exId: ex.id, name: ex.name, group: ex.group || null, cat: ex.cat || null,
+      sets, volume, bestE1rm,
+      target: `${ex.sets}×${ex.repsMin}-${ex.repsMax} @ RIR ${rirRangeLabel(ex)}`,
+    });
+    totalSets += sets.length;
+    totalVolume += volume;
+  });
+  return { sessionId: sid, sessionName: s.name, exercises, totalSets, totalVolume };
+}
+
+function openSaveModal() {
+  const snap = sessionSnapshot(currentSession);
+  const sub = document.getElementById("save-modal-sub");
+  const list = document.getElementById("save-list");
+  const btn = document.getElementById("save-confirm");
+  if (!snap || !snap.exercises.length) {
+    sub.textContent = "No hay ninguna serie registrada en esta sesión. Apunta al menos el peso y las repeticiones de una serie antes de guardar.";
+    list.innerHTML = "";
+    btn.disabled = true;
+  } else {
+    sub.innerHTML = `<b>${escapeHtml(snap.sessionName)}</b> · ${snap.exercises.length} ejercicios · ${snap.totalSets} series · ${fmtVol(snap.totalVolume)} de volumen`;
+    list.innerHTML = snap.exercises.map(e => `
+      <div class="save-row">
+        <span>${escapeHtml(e.name)}</span>
+        <span>${e.sets.length} series · ${fmtVol(e.volume)}</span>
+      </div>
+    `).join("");
+    btn.disabled = false;
+  }
+  const dateEl = document.getElementById("save-date");
+  if (!dateEl.value) dateEl.value = fmtDate(new Date());
+  const bw = document.getElementById("save-bodyweight");
+  if (!bw.value && profile?.weight) bw.placeholder = String(profile.weight);
+  document.getElementById("save-modal").classList.add("show");
+}
+
+function closeSaveModal() {
+  document.getElementById("save-modal").classList.remove("show");
+}
+
+function confirmSaveWorkout() {
+  const snap = sessionSnapshot(currentSession);
+  if (!snap || !snap.exercises.length) return;
+  const date = document.getElementById("save-date").value || fmtDate(new Date());
+  const dur = num(document.getElementById("save-duration").value);
+  const bw = num(document.getElementById("save-bodyweight").value);
+  const notes = document.getElementById("save-notes").value.trim();
+
+  const rec = {
+    id: newId("w"),
+    date,
+    sessionId: snap.sessionId,
+    sessionName: snap.sessionName,
+    exercises: snap.exercises,
+    totalSets: snap.totalSets,
+    totalVolume: snap.totalVolume,
+    durationMin: dur,
+    bodyweight: bw,
+    notes: notes || null,
+    savedAt: new Date().toISOString(),
+  };
+  workouts.push(rec);
+  workouts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (a.savedAt < b.savedAt ? 1 : -1)));
+  saveWorkouts();
+
+  if (bw && profile) { profile.weight = bw; saveProfile(); }
+
+  document.getElementById("save-duration").value = "";
+  document.getElementById("save-bodyweight").value = "";
+  document.getElementById("save-notes").value = "";
+  closeSaveModal();
+  renderHistorial();
+  renderStats();
+  renderHome();
+  updateFinishBar();
+  flash("Entreno guardado ✅");
+  showView("historial");
+}
+
+function deleteWorkout(id) {
+  const w = workouts.find(x => x.id === id);
+  if (!w) return;
+  if (!confirm(`¿Borrar el entreno de ${escapeHtml(w.sessionName)} del ${w.date}?\n\nNo se puede deshacer.`)) return;
+  workouts = workouts.filter(x => x.id !== id);
+  saveWorkouts();
+  renderHistorial();
+  renderStats();
+  renderHome();
+  flash("Entreno borrado");
+}
+
+// Vuelca un entreno guardado sobre la hoja de trabajo de su sesión
+function restoreWorkout(id) {
+  const w = workouts.find(x => x.id === id);
+  if (!w) return;
+  const s = getSession(w.sessionId) || routine.sessions.find(x => x.name === w.sessionName);
+  if (!s) { alert("Esa sesión ya no existe en tu rutina actual, así que no se puede recuperar sobre ella."); return; }
+  if (!confirm(`Esto sobrescribe lo que tengas apuntado ahora en "${s.name}" con los datos del ${w.date}.\n\n¿Continuar?`)) return;
+
+  state[s.id] = {};
+  w.exercises.forEach(we => {
+    const ex = s.exercises.find(e => e.id === we.exId) || s.exercises.find(e => normName(e.name) === normName(we.name));
+    if (!ex) return;
+    state[s.id][ex.id] = {};
+    we.sets.forEach((st, i) => { state[s.id][ex.id][i] = { w: st.w, r: st.r, rir: st.rir }; });
+  });
+  currentSession = s.id;
+  saveData(true);
+  buildAll();
+  showView("entreno");
+  flash("Entreno recuperado en la hoja de trabajo");
+}
+
+function toggleLogEntry(id) {
+  const el = document.getElementById("log-" + id);
+  if (el) el.classList.toggle("open");
+}
+
+let histFilter = "all";
+function setHistFilter(v) { histFilter = v; renderHistorial(); }
+
+function renderHistorial() {
+  const list = document.getElementById("hist-list");
+  const filterEl = document.getElementById("hist-filter");
+  const sub = document.getElementById("hist-sub");
+  if (!list) return;
+
+  if (!workouts.length) {
+    if (filterEl) filterEl.innerHTML = "";
+    if (sub) sub.textContent = "Cada día que has ido al gimnasio";
+    list.innerHTML = `
+      <div class="empty-state">
+        <span class="es-ico">📅</span>
+        Todavía no has guardado ningún entreno.<br>
+        Registra tus series en <b>Entrenar</b> y pulsa <b>✅ Guardar entreno</b> al terminar.
+        <div style="margin-top:14px"><button class="btn-primary" onclick="showView('entreno')">Ir a entrenar</button></div>
+      </div>`;
+    return;
+  }
+
+  const names = [...new Set(workouts.map(w => w.sessionName))];
+  if (filterEl) {
+    filterEl.innerHTML = `<button type="button" class="chip${histFilter === "all" ? " sel" : ""}" onclick="setHistFilter('all')">Todos (${workouts.length})</button>` +
+      names.map(n => {
+        const c = workouts.filter(w => w.sessionName === n).length;
+        return `<button type="button" class="chip${histFilter === n ? " sel" : ""}" onclick="setHistFilter(${escapeHtml(JSON.stringify(n))})">${escapeHtml(n)} (${c})</button>`;
+      }).join("");
+  }
+
+  const shown = histFilter === "all" ? workouts : workouts.filter(w => w.sessionName === histFilter);
+  const totalVol = shown.reduce((n, w) => n + w.totalVolume, 0);
+  if (sub) sub.textContent = `${shown.length} ${shown.length === 1 ? "entreno" : "entrenos"} · ${fmtVol(totalVol)} de volumen acumulado`;
+
+  const meses = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  list.innerHTML = shown.map(w => {
+    const d = parseDate(w.date);
+    const meta = [
+      `${w.exercises.length} ej.`,
+      `${w.totalSets} series`,
+      fmtVol(w.totalVolume),
+      w.durationMin ? `${w.durationMin} min` : null,
+    ].filter(Boolean).join(" · ");
+    return `
+      <div class="log-entry" id="log-${w.id}">
+        <div class="log-head" onclick="toggleLogEntry('${w.id}')">
+          <div class="log-date">
+            <div class="ld-day">${d.getDate()}</div>
+            <div class="ld-mon">${meses[d.getMonth()]}</div>
+          </div>
+          <div class="log-main">
+            <div class="log-name">${escapeHtml(w.sessionName)}${w.notes ? " 📝" : ""}</div>
+            <div class="log-meta">${DIAS_SEMANA[d.getDay()]} · ${meta}</div>
+          </div>
+          <div class="log-chevron">▶</div>
+        </div>
+        <div class="log-body">
+          ${w.exercises.map(e => `
+            <div class="log-ex">
+              <div class="log-ex-name">${escapeHtml(e.name)}${e.group ? ` <span class="ss-badge">⇄ SS ${escapeHtml(e.group)}</span>` : ""}</div>
+              <div class="log-sets">
+                ${e.sets.map(st => `<div class="log-set"><b>${fmtKg(st.w)}</b> kg × <b>${st.r}</b>${st.rir !== null && st.rir !== undefined ? ` <small>@RIR ${st.rir}</small>` : ""}</div>`).join("")}
+              </div>
+              <div class="log-meta" style="margin-top:6px">e1RM estimado: <b>${fmtKg(e.bestE1rm)} kg</b>${e.target ? ` · objetivo ${escapeHtml(e.target)}` : ""}</div>
+            </div>
+          `).join("")}
+          ${w.bodyweight ? `<div class="log-meta" style="margin-top:11px">⚖️ Peso corporal: <b>${fmtKg(w.bodyweight)} kg</b></div>` : ""}
+          ${w.notes ? `<div class="log-note">${escapeHtml(w.notes)}</div>` : ""}
+          <div class="log-actions">
+            <button onclick="restoreWorkout('${w.id}')">↩️ Recuperar en la hoja</button>
+            <button class="danger" onclick="deleteWorkout('${w.id}')">🗑 Borrar</button>
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function updateFinishBar() {
+  const sub = document.getElementById("fb-sub");
+  if (!sub) return;
+  const snap = sessionSnapshot(currentSession);
+  const hoy = workouts.filter(w => w.date === fmtDate(new Date())).length;
+  if (!snap || !snap.exercises.length) {
+    sub.textContent = hoy
+      ? `Hoy ya has guardado ${hoy} ${hoy === 1 ? "entreno" : "entrenos"}. Registra series para guardar otro.`
+      : "Guárdalo en el historial para que cuente en tus estadísticas.";
+  } else {
+    sub.innerHTML = `${snap.exercises.length} ejercicios · ${snap.totalSets} series · ${fmtVol(snap.totalVolume)} listos para archivar.`;
+  }
+}
+
+// =========================================================
+// ESTADÍSTICAS Y PROGRESO
+// =========================================================
+const ZONA_KEYS = [
+  [/femoral|gemelo|sentadilla|prensa|hack|zancada|peso muerto|cuadriceps|bulgara|pierna/, "pierna"],
+  [/hip thrust|gluteo|abductor|patada/, "gluteo"],
+  [/plancha|crunch|abdominal|rueda|elevaciones de piernas/, "core"],
+  [/curl|biceps|triceps|katana|frances/, "brazos"],
+  [/militar|press hombro|lateral|pajaro|face pull|pike|deltoide/, "hombro"],
+  [/dominada|jalon|remo|pullover|pull over|espalda/, "espalda"],
+  [/banca|pecho|apertura|contractora|peck|flexion|fondos|inclinado|convergente/, "pecho"],
+];
+
+function guessZone(name, cat) {
+  if (cat && CAT_ZONA[cat]) return CAT_ZONA[cat];
+  const n = normName(name);
+  for (const [re, z] of ZONA_KEYS) if (re.test(n)) return z;
+  return "otros";
+}
+
+function weekStreak() {
+  if (!workouts.length) return 0;
+  const weeks = new Set(workouts.map(w => fmtDate(mondayOf(parseDate(w.date)))));
+  let streak = 0;
+  const cur = mondayOf(new Date());
+  if (!weeks.has(fmtDate(cur))) cur.setDate(cur.getDate() - 7);
+  while (weeks.has(fmtDate(cur))) { streak++; cur.setDate(cur.getDate() - 7); }
+  return streak;
+}
+
+function workoutsSince(days) {
+  const lim = new Date();
+  lim.setDate(lim.getDate() - days);
+  lim.setHours(0, 0, 0, 0);
+  return workouts.filter(w => parseDate(w.date) >= lim);
+}
+
+function nextPlannedSession() {
+  if (!routine?.sessions.length) return null;
+  const last = workouts[0];
+  if (!last) return routine.sessions[0];
+  const i = routine.sessions.findIndex(s => s.id === last.sessionId || s.name === last.sessionName);
+  if (i < 0) return routine.sessions[0];
+  return routine.sessions[(i + 1) % routine.sessions.length];
+}
+
+// ---------- gráficos SVG (sin dependencias, funcionan sin conexión) ----------
+function svgBars(items, opts = {}) {
+  const W = 340, H = opts.h || 148;
+  const padT = 18, padB = 24, padL = 2, padR = 2;
+  const n = items.length;
+  if (!n) return "";
+  const max = Math.max(...items.map(i => i.value), 1);
+  const iw = (W - padL - padR) / n;
+  const bw = Math.min(iw * 0.62, 28);
+  const plotH = H - padT - padB;
+  const every = n > 13 ? 3 : (n > 8 ? 2 : 1);
+  const color = opts.color || "#4f8cff";
+
+  let out = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img">`;
+  out += `<line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#2a2f3a" stroke-width="1"/>`;
+  items.forEach((it, i) => {
+    const x = padL + iw * i + (iw - bw) / 2;
+    const h = it.value > 0 ? Math.max(2, (it.value / max) * plotH) : 0;
+    const y = padT + plotH - h;
+    const dim = it.value === 0;
+    out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${dim ? "#232833" : color}"/>`;
+    if (it.value > 0 && (n <= 13 || i % every === 0)) {
+      out += `<text x="${(x + bw / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" fill="#9aa1ac" font-size="9" text-anchor="middle">${escapeHtml(opts.fmt ? opts.fmt(it.value) : String(it.value))}</text>`;
+    }
+    if (i % every === 0 || i === n - 1) {
+      out += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 7}" fill="#6b7280" font-size="9" text-anchor="middle">${escapeHtml(it.label)}</text>`;
+    }
+  });
+  return out + `</svg>`;
+}
+
+function svgLine(items, opts = {}) {
+  const W = 340, H = opts.h || 150;
+  const padT = 18, padB = 24, padL = 18, padR = 30;
+  const n = items.length;
+  if (!n) return "";
+  const vals = items.map(i => i.value);
+  let min = Math.min(...vals), max = Math.max(...vals);
+  if (max === min) { max = max + 1; min = Math.max(0, min - 1); }
+  const span = max - min;
+  min = Math.max(0, min - span * 0.18);
+  max = max + span * 0.18;
+  const plotH = H - padT - padB, plotW = W - padL - padR;
+  const color = opts.color || "#3aa675";
+  const X = i => padL + (n === 1 ? plotW / 2 : (plotW * i) / (n - 1));
+  const Y = v => padT + plotH - ((v - min) / (max - min)) * plotH;
+
+  let out = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img">`;
+  [0, 0.5, 1].forEach(f => {
+    const y = padT + plotH * f;
+    out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#232833" stroke-width="1"/>`;
+    const v = max - (max - min) * f;
+    out += `<text x="${W - padR + 4}" y="${y + 3}" fill="#6b7280" font-size="9">${escapeHtml(opts.fmt ? opts.fmt(v) : Math.round(v))}</text>`;
+  });
+  const pts = items.map((it, i) => `${X(i).toFixed(1)},${Y(it.value).toFixed(1)}`);
+  out += `<polygon points="${X(0).toFixed(1)},${(padT + plotH).toFixed(1)} ${pts.join(" ")} ${X(n - 1).toFixed(1)},${(padT + plotH).toFixed(1)}" fill="${color}" opacity="0.13"/>`;
+  out += `<polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const every = n > 10 ? Math.ceil(n / 6) : 1;
+  items.forEach((it, i) => {
+    out += `<circle cx="${X(i).toFixed(1)}" cy="${Y(it.value).toFixed(1)}" r="${n > 22 ? 1.8 : 3}" fill="${color}" stroke="#171a21" stroke-width="1"/>`;
+    if (i % every === 0 || i === n - 1) {
+      out += `<text x="${X(i).toFixed(1)}" y="${H - 7}" fill="#6b7280" font-size="9" text-anchor="middle">${escapeHtml(it.label)}</text>`;
+    }
+  });
+  return out + `</svg>`;
+}
+
+// ---------- series de datos ----------
+function volumeByWeek(weeks = 12) {
+  const start = mondayOf(new Date());
+  start.setDate(start.getDate() - 7 * (weeks - 1));
+  const buckets = [];
+  for (let i = 0; i < weeks; i++) {
+    const d = new Date(start);
+    d.setDate(d.getDate() + 7 * i);
+    buckets.push({ key: fmtDate(d), label: `${d.getDate()}/${d.getMonth() + 1}`, value: 0, sesiones: 0 });
+  }
+  const idx = new Map(buckets.map((b, i) => [b.key, i]));
+  workouts.forEach(w => {
+    const k = fmtDate(mondayOf(parseDate(w.date)));
+    if (idx.has(k)) { buckets[idx.get(k)].value += w.totalVolume; buckets[idx.get(k)].sesiones++; }
+  });
+  return buckets;
+}
+
+function sessionsByWeek(weeks = 12) {
+  return volumeByWeek(weeks).map(b => ({ label: b.label, value: b.sesiones }));
+}
+
+function exerciseHistory() {
+  const map = new Map();
+  [...workouts].reverse().forEach(w => {
+    w.exercises.forEach(e => {
+      const k = normName(e.name);
+      if (!map.has(k)) map.set(k, { name: e.name, cat: e.cat, points: [] });
+      map.get(k).points.push({ date: w.date, e1rm: e.bestE1rm, volume: e.volume, sets: e.sets.length, topWeight: Math.max(...e.sets.map(s => s.w)) });
+    });
+  });
+  return map;
+}
+
+function personalRecords() {
+  const hist = exerciseHistory();
+  const rows = [];
+  hist.forEach((v, k) => {
+    if (!v.points.length) return;
+    const best = v.points.reduce((a, b) => (b.e1rm > a.e1rm ? b : a));
+    const first = v.points[0], last = v.points[v.points.length - 1];
+    const pct = first.e1rm > 0 ? ((last.e1rm - first.e1rm) / first.e1rm) * 100 : 0;
+    rows.push({
+      key: k, name: v.name, best: best.e1rm, bestDate: best.date,
+      sessions: v.points.length, pct, last: last.e1rm,
+      topWeight: Math.max(...v.points.map(p => p.topWeight)),
+    });
+  });
+  rows.sort((a, b) => b.best - a.best);
+  return rows;
+}
+
+function zoneDistribution(days = 28) {
+  const recent = workoutsSince(days);
+  const tot = {};
+  recent.forEach(w => w.exercises.forEach(e => {
+    const z = guessZone(e.name, e.cat);
+    tot[z] = (tot[z] || 0) + e.sets.length;
+  }));
+  const all = Object.entries(tot).sort((a, b) => b[1] - a[1]);
+  const sum = all.reduce((n, [, v]) => n + v, 0);
+  return { rows: all, sum, days, sesiones: recent.length };
+}
+
+function bodyweightSeries() {
+  return [...workouts].reverse()
+    .filter(w => w.bodyweight)
+    .map(w => { const d = parseDate(w.date); return { label: `${d.getDate()}/${d.getMonth() + 1}`, value: w.bodyweight }; });
+}
+
+let statsExercise = null;
+
+function renderStats() {
+  const body = document.getElementById("stats-body");
+  if (!body) return;
+
+  if (!workouts.length) {
+    body.innerHTML = `
+      <div class="empty-state">
+        <span class="es-ico">📈</span>
+        Aún no hay datos que analizar.<br>
+        Guarda tu primer entreno y aquí verás tu volumen semanal, la evolución de tu fuerza estimada y tus récords.
+        <div style="margin-top:14px"><button class="btn-primary" onclick="showView('entreno')">Ir a entrenar</button></div>
+      </div>`;
+    return;
+  }
+
+  const hist = exerciseHistory();
+  const prs = personalRecords();
+  const mes = workoutsSince(30);
+  const semana = workoutsSince(7);
+  const volTotal = workouts.reduce((n, w) => n + w.totalVolume, 0);
+  const setsTotal = workouts.reduce((n, w) => n + w.totalSets, 0);
+  const streak = weekStreak();
+  const durs = workouts.filter(w => w.durationMin).map(w => w.durationMin);
+  const durMedia = durs.length ? Math.round(durs.reduce((a, b) => a + b, 0) / durs.length) : null;
+  const primero = workouts[workouts.length - 1];
+  const semanasActivas = new Set(workouts.map(w => fmtDate(mondayOf(parseDate(w.date))))).size;
+
+  const vol = volumeByWeek(12);
+  const ses = sessionsByWeek(12);
+  const zonas = zoneDistribution(28);
+  const bw = bodyweightSeries();
+
+  // ejercicio seleccionado para la curva de fuerza
+  const opciones = [...hist.entries()].filter(([, v]) => v.points.length >= 2)
+    .sort((a, b) => b[1].points.length - a[1].points.length);
+  if (!statsExercise || !hist.has(statsExercise)) statsExercise = opciones.length ? opciones[0][0] : [...hist.keys()][0];
+  const sel = hist.get(statsExercise);
+  const selPts = sel ? sel.points.map(p => { const d = parseDate(p.date); return { label: `${d.getDate()}/${d.getMonth() + 1}`, value: p.e1rm }; }) : [];
+
+  body.innerHTML = `
+    <div class="quick-grid">
+      <div class="quick-stat"><div class="qs-value accent">${workouts.length}</div><div class="qs-label">entrenos</div></div>
+      <div class="quick-stat"><div class="qs-value">${semana.length}</div><div class="qs-label">esta semana</div></div>
+      <div class="quick-stat"><div class="qs-value">${mes.length}</div><div class="qs-label">últimos 30 días</div></div>
+      <div class="quick-stat"><div class="qs-value ${streak >= 2 ? "warn" : ""}">${streak}</div><div class="qs-label">${streak === 1 ? "semana seguida" : "semanas seguidas"}</div></div>
+      <div class="quick-stat"><div class="qs-value good">${fmtVol(volTotal)}</div><div class="qs-label">volumen total</div></div>
+      <div class="quick-stat"><div class="qs-value">${setsTotal}</div><div class="qs-label">series registradas</div></div>
+      ${durMedia ? `<div class="quick-stat"><div class="qs-value">${durMedia}'</div><div class="qs-label">duración media</div></div>` : ""}
+      <div class="quick-stat"><div class="qs-value">${semanasActivas}</div><div class="qs-label">semanas activas</div></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head"><div class="chart-title">Volumen por semana</div></div>
+      <div class="chart-sub">Kilos totales movidos (peso × repeticiones) en cada semana. Es la medida más fiable de cuánto trabajo acumulas.</div>
+      <div class="chart-wrap">${svgBars(vol, { fmt: v => v >= 1000 ? (v / 1000).toFixed(1) + "t" : Math.round(v) })}</div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head"><div class="chart-title">Entrenos por semana</div></div>
+      <div class="chart-sub">Constancia. ${profile?.days ? `Tu objetivo son <b>${profile.days}</b> por semana.` : ""}</div>
+      <div class="chart-wrap">${svgBars(ses, { color: "#e0a83a", h: 120 })}</div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-title">Fuerza estimada (e1RM)</div>
+        ${opciones.length > 1 || hist.size > 1 ? `<select id="stats-ex-select" onchange="statsExercise=this.value; renderStats();">
+          ${[...hist.entries()].sort((a, b) => b[1].points.length - a[1].points.length).map(([k, v]) =>
+            `<option value="${escapeHtml(k)}"${k === statsExercise ? " selected" : ""}>${escapeHtml(v.name)} (${v.points.length})</option>`).join("")}
+        </select>` : ""}
+      </div>
+      <div class="chart-sub">Tu 1RM estimado con la fórmula de Epley a partir de la mejor serie de cada día. Es la señal de progreso real: si sube, estás más fuerte aunque el peso de la barra no cambie.</div>
+      ${selPts.length >= 2
+        ? `<div class="chart-wrap">${svgLine(selPts, { fmt: v => Math.round(v) })}</div>
+           <div class="chart-legend"><span><i style="background:#3aa675"></i>${escapeHtml(sel.name)} · ${selPts.length} sesiones · de ${fmtKg(selPts[0].value)} a ${fmtKg(selPts[selPts.length - 1].value)} kg</span></div>`
+        : `<div class="empty-state" style="padding:18px">Necesitas <b>al menos 2 entrenos</b> con ${sel ? escapeHtml(sel.name) : "este ejercicio"} para dibujar la curva.</div>`}
+    </div>
+
+    ${bw.length >= 2 ? `
+    <div class="chart-card">
+      <div class="chart-head"><div class="chart-title">Peso corporal</div></div>
+      <div class="chart-sub">Lo que has ido apuntando al guardar cada entreno. Léelo junto al volumen: subir volumen y mantener peso es recomposición.</div>
+      <div class="chart-wrap">${svgLine(bw, { color: "#4f8cff", fmt: v => v.toFixed(1) })}</div>
+    </div>` : ""}
+
+    <div class="chart-card">
+      <div class="chart-head"><div class="chart-title">Reparto por zona</div></div>
+      <div class="chart-sub">Series por grupo muscular en los últimos ${zonas.days} días (${zonas.sesiones} ${zonas.sesiones === 1 ? "entreno" : "entrenos"}). Sirve para detectar desequilibrios: como referencia, 10-20 series semanales por grupo.</div>
+      ${zonas.rows.length ? zonas.rows.map(([z, v]) => `
+        <div class="muscle-bar">
+          <div class="mb-head"><span>${escapeHtml(ZONAS[z] || "Otros")}</span><span>${v} series · ${Math.round(v / zonas.sum * 100)}%</span></div>
+          <div class="mb-track"><div class="mb-fill" style="width:${Math.round(v / zonas.rows[0][1] * 100)}%"></div></div>
+        </div>`).join("") : `<div class="pp-line">Sin datos en este periodo.</div>`}
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head"><div class="chart-title">Récords personales</div></div>
+      <div class="chart-sub">Mejor e1RM de cada ejercicio y cuánto ha cambiado desde tu primer registro.</div>
+      ${prs.slice(0, 20).map(r => {
+        const dir = r.pct > 2 ? "up" : (r.pct < -2 ? "down" : "flat");
+        const flecha = dir === "up" ? "▲" : (dir === "down" ? "▼" : "=");
+        const d = parseDate(r.bestDate);
+        return `
+        <div class="pr-row">
+          <div class="pr-name">${escapeHtml(r.name)}</div>
+          <div style="text-align:right">
+            <div class="pr-val">${fmtKg(r.best)} kg</div>
+            <div class="pr-detail">${d.getDate()}/${d.getMonth() + 1} · ${r.sessions} ${r.sessions === 1 ? "sesión" : "sesiones"}</div>
+          </div>
+          <div class="pr-trend ${dir}">${r.sessions > 1 ? `${flecha} ${Math.abs(r.pct).toFixed(0)}%` : "—"}</div>
+        </div>`;
+      }).join("")}
+      ${prs.length > 20 ? `<div class="pp-line" style="margin-top:10px">… y ${prs.length - 20} ejercicios más.</div>` : ""}
+    </div>
+
+    <div class="info-box">
+      <details>
+        <summary>Cómo leer esto</summary>
+        <p><b>Volumen</b> = peso × repeticiones, sumado. Para ganar músculo quieres que la tendencia suba poco a poco a lo largo de las semanas, no que se dispare de golpe.</p>
+        <p><b>e1RM</b> es tu 1RM estimado. Se calcula con <code>peso × (1 + (reps + RIR) / 30)</code> sobre tu mejor serie del día, así que compara días aunque hayas hecho repeticiones distintas.</p>
+        <p><b>Récords</b> usan el e1RM, no el peso máximo levantado: 100 kg × 3 @ RIR 0 vale más que 100 kg × 1 @ RIR 2.</p>
+        <p>Empezaste a registrar el <b>${primero ? escapeHtml(primero.date) : "—"}</b>.</p>
+      </details>
+    </div>
+  `;
+}
+
+// =========================================================
+// PANTALLA DE INICIO
+// =========================================================
+function renderHome() {
+  const greetEl = document.getElementById("hero-greet");
+  const nameEl = document.getElementById("hero-name");
+  const dateEl = document.getElementById("hero-date");
+  const streakEl = document.getElementById("hero-streak-wrap");
+  if (!greetEl) return;
+
+  const h = new Date().getHours();
+  greetEl.textContent = h < 6 ? "Buenas noches" : h < 13 ? "Buenos días" : h < 21 ? "Buenas tardes" : "Buenas noches";
+  nameEl.textContent = profile?.name ? profile.name : "¡A entrenar!";
+  const fecha = new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+  dateEl.textContent = fecha.charAt(0).toUpperCase() + fecha.slice(1);
+
+  const streak = weekStreak();
+  streakEl.innerHTML = streak >= 1
+    ? `<div class="hero-streak">🔥 ${streak} ${streak === 1 ? "semana seguida entrenando" : "semanas seguidas entrenando"}</div>`
+    : "";
+
+  // ---- tarjeta de hoy ----
+  const todayEl = document.getElementById("home-today");
+  if (!profileComplete(profile)) {
+    todayEl.innerHTML = `
+      <div class="today-card" style="border-left-color:var(--warn)">
+        <div class="today-label">Primer paso</div>
+        <div class="today-name">Cuéntanos sobre ti</div>
+        <div class="today-meta">Responde un cuestionario corto (edad, experiencia, días, material…) y la app te genera una rutina a medida. Tardas menos de un minuto.</div>
+        <div class="today-actions">
+          <button class="btn-primary" onclick="showView('perfil')">📝 Empezar cuestionario</button>
+          <button class="btn-ghost" onclick="showView('entreno')">Usar la rutina actual</button>
+        </div>
+      </div>`;
+  } else {
+    const s = nextPlannedSession();
+    const hoyDow = new Date().getDay();
+    const esDia = (profile.weekdays || []).includes(hoyDow);
+    const hoyHecho = workouts.filter(w => w.date === fmtDate(new Date()));
+    const nSets = s ? s.exercises.reduce((n, e) => n + e.sets, 0) : 0;
+    const est = s ? estimateMinutes(s.exercises) : 0;
+    todayEl.innerHTML = `
+      <div class="today-card"${hoyHecho.length ? ` style="border-left-color:var(--accent-2)"` : (esDia ? "" : ` style="border-left-color:#2a2f3a"`)}>
+        <div class="today-label">${hoyHecho.length ? "Ya has entrenado hoy · siguiente" : (esDia ? "Hoy toca" : "Próxima sesión")}</div>
+        <div class="today-name">${s ? escapeHtml(s.name) : "Sin rutina"}</div>
+        <div class="today-meta">
+          ${s ? `${s.exercises.length} ejercicios · ${nSets} series · ~${est} min` : "Genera una rutina desde tu perfil."}
+          ${hoyHecho.length ? `<br>✅ ${hoyHecho.map(w => escapeHtml(w.sessionName)).join(", ")} guardado${hoyHecho.length > 1 ? "s" : ""} hoy.` : (esDia ? "" : `<br>Hoy no es uno de tus días (${(profile.weekdays || []).map(i => DIAS_SEMANA[i]).join(", ") || "sin días fijados"}).`)}
+        </div>
+        <div class="today-actions">
+          <button class="btn-primary" onclick="goToSession('${s ? s.id : ""}')">🏋️ Empezar</button>
+          <button class="btn-ghost" onclick="showView('historial')">Ver historial</button>
+        </div>
+      </div>`;
+  }
+
+  // ---- métricas rápidas ----
+  const statsEl = document.getElementById("home-stats");
+  const semana = workoutsSince(7);
+  const mes = workoutsSince(30);
+  const volSemana = semana.reduce((n, w) => n + w.totalVolume, 0);
+  statsEl.innerHTML = `
+    <div class="quick-stat"><div class="qs-value accent">${semana.length}${profile?.days ? `<span style="font-size:13px;color:var(--muted)">/${profile.days}</span>` : ""}</div><div class="qs-label">esta semana</div></div>
+    <div class="quick-stat"><div class="qs-value">${mes.length}</div><div class="qs-label">últimos 30 días</div></div>
+    <div class="quick-stat"><div class="qs-value good">${fmtVol(volSemana)}</div><div class="qs-label">volumen 7 días</div></div>
+    <div class="quick-stat"><div class="qs-value">${workouts.length}</div><div class="qs-label">entrenos totales</div></div>
+  `;
+
+  // ---- últimos entrenos ----
+  const recentEl = document.getElementById("home-recent");
+  if (!workouts.length) {
+    recentEl.innerHTML = `
+      <div class="empty-state">
+        <span class="es-ico">💪</span>
+        Aún no hay entrenos guardados.<br>
+        Al terminar de entrenar pulsa <b>✅ Guardar entreno</b> y empezarás a construir tu historial.
+      </div>`;
+  } else {
+    const meses = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+    recentEl.innerHTML = workouts.slice(0, 3).map(w => {
+      const d = parseDate(w.date);
+      return `
+      <div class="log-entry">
+        <div class="log-head" onclick="showView('historial')">
+          <div class="log-date"><div class="ld-day">${d.getDate()}</div><div class="ld-mon">${meses[d.getMonth()]}</div></div>
+          <div class="log-main">
+            <div class="log-name">${escapeHtml(w.sessionName)}</div>
+            <div class="log-meta">${w.totalSets} series · ${fmtVol(w.totalVolume)}${w.durationMin ? ` · ${w.durationMin} min` : ""}</div>
+          </div>
+          <div class="log-chevron">▶</div>
+        </div>
+      </div>`;
+    }).join("");
+  }
+}
+
+function goToSession(sid) {
+  if (sid && getSession(sid)) {
+    currentSession = sid;
+    buildTabs();
+    saveData(true);
+  }
+  showView("entreno");
+}
+
+// =========================================================
+// NAVEGACIÓN ENTRE VISTAS
+// =========================================================
+function showView(v) {
+  currentView = v;
+  document.querySelectorAll(".view").forEach(el => el.classList.toggle("active", el.id === "view-" + v));
+  document.querySelectorAll("#bottom-nav button").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+  try { localStorage.setItem(VIEW_KEY, v); } catch (e) {}
+  if (v === "home") renderHome();
+  else if (v === "historial") renderHistorial();
+  else if (v === "stats") renderStats();
+  else if (v === "perfil") renderPerfil();
+  else if (v === "entreno") { renderAll(); updateFinishBar(); }
+  window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
 }
 
 // =========================================================
 // Init
 // =========================================================
+profile  = loadProfile();
+workouts = loadWorkouts();
+workouts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+
 routine = loadRoutine();
 if (!routine.sessions.length) {
   routine = assignMissingIds(deepClone(DEFAULT_ROUTINE));
@@ -1786,14 +3850,27 @@ document.getElementById("paste-text").addEventListener("input", renderPastePrevi
 document.getElementById("paste-modal").addEventListener("click", (e) => {
   if (e.target.id === "paste-modal") closePasteModal();
 });
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closePasteModal();
+document.getElementById("save-modal").addEventListener("click", (e) => {
+  if (e.target.id === "save-modal") closeSaveModal();
 });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { closePasteModal(); closeSaveModal(); }
+});
+
+// Vista inicial: el cuestionario la primera vez, si no la última que usaste
+let startView = profileComplete(profile) ? "home" : "perfil";
+try {
+  const saved = localStorage.getItem(VIEW_KEY);
+  if (saved && profileComplete(profile)) startView = saved;
+} catch (e) {}
+if (!document.getElementById("view-" + startView)) startView = "home";
+renderHome();
+showView(startView);
 
 // =========================================================
 // Service Worker (PWA) + aviso de actualización
 // =========================================================
-const APP_VERSION = "v11";
+const APP_VERSION = "v12";
 document.getElementById("app-version").textContent =
   `Calculadora RIR ${APP_VERSION} · actualiza sola al abrir con conexión`;
 
