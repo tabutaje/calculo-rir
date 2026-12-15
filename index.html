@@ -1297,6 +1297,23 @@
   .mb-fill.alto { background: var(--accent); }
   .mb-fill.fuera { background: var(--panel-3); }
   .form-card h3 .hint { font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: 0; text-transform: none; margin-left: 6px; }
+  /* ---- empezar de cero ---- */
+  .form-card.peligro { border-color: var(--danger-soft); }
+  .form-card.peligro h3 { color: var(--danger); }
+  .btn-peligro {
+    /* --on-solid se invierte por piel: en oscuro el rojo es claro y el
+       texto blanco no se leeria */
+    background: var(--danger); color: var(--on-solid); border: 1px solid var(--danger);
+    font-family: inherit; font-weight: 700; cursor: pointer;
+    border-radius: var(--r-md); padding: 11px 15px; font-size: 14.5px;
+  }
+  .btn-peligro:disabled { opacity: .4; cursor: default; }
+  .reset-aviso { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin: 0 0 10px; }
+  .reset-list { margin: 0 0 14px; padding-left: 20px; }
+  .reset-list li { font-size: 14px; line-height: 1.6; }
+  .reset-list b { color: var(--danger); }
+  #reset-palabra { letter-spacing: 2px; font-weight: 700; }
+
   /* ---- cuestionario paso a paso ---- */
   .wiz { max-width: 540px; margin: 0 auto; }
   .wiz-bar { height: 5px; background: var(--panel-2); border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
@@ -1692,6 +1709,24 @@
 
 <div id="perfil-body"></div>
 </section>
+
+<div class="modal-backdrop" id="reset-modal">
+  <div class="modal">
+    <h3>¿Borrar todos tus datos?</h3>
+    <p class="reset-aviso">Esto desaparece de este móvil y <b>no se puede recuperar</b>:</p>
+    <div id="reset-resumen"></div>
+    <p class="reset-aviso">La app no tiene cuenta ni servidor: todo se guarda aquí, así que no hay ninguna copia en otro sitio salvo la que te descargues tú.</p>
+    <div class="field">
+      <label>Escribe <b>BORRAR</b> para confirmar</label>
+      <input type="text" id="reset-palabra" placeholder="BORRAR" autocomplete="off"
+             autocapitalize="characters" spellcheck="false" oninput="resetComprueba()">
+    </div>
+    <div class="modal-actions">
+      <button onclick="cerrarReset()">Cancelar</button>
+      <button class="btn-peligro" id="reset-ok" disabled onclick="confirmarReset()">Borrar todo</button>
+    </div>
+  </div>
+</div>
 
 <div class="modal-backdrop" id="media-modal">
   <div class="modal media-modal">
@@ -3256,6 +3291,80 @@ function tourFin() {
   showView("home");
 }
 
+// ---------------------------------------------------------------
+// Empezar de cero. Borra todo lo que la app guarda en este movil.
+// No hay servidor ni cuenta: lo que hay aqui es lo unico que hay,
+// asi que esto no se puede deshacer.
+// ---------------------------------------------------------------
+// Funcion y no constante a proposito: algunas de estas claves se
+// declaran mas abajo en el fichero, y leerlas aqui al cargar romperia
+// el script entero. Asi se leen cuando de verdad hacen falta.
+function clavesDatos() {
+  return [
+    STORAGE_KEY,   // series apuntadas en curso
+    ROUTINE_KEY,   // la rutina
+    PROFILE_KEY,   // tus respuestas del cuestionario
+    LOG_KEY,       // historial de entrenos
+    VIEW_KEY,      // ultima pantalla abierta
+    TOUR_KEY,      // si ya viste el tour
+    THEME_KEY,     // piel clara u oscura
+  ];
+}
+
+const PALABRA_BORRAR = "BORRAR";
+
+function abrirReset() {
+  const inp = document.getElementById("reset-palabra");
+  if (inp) inp.value = "";
+  const res = document.getElementById("reset-resumen");
+  if (res) {
+    const nEnt = workouts.length;
+    const nSes = routine.sessions.length;
+    // workouts viene ordenado de mas nuevo a mas viejo
+    const primero = nEnt ? new Date(workouts[workouts.length - 1].date) : null;
+    const desde = primero && !isNaN(primero)
+      ? primero.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })
+      : null;
+    res.innerHTML = `
+      <ul class="reset-list">
+        <li><b>${nEnt}</b> ${nEnt === 1 ? "entreno guardado" : "entrenos guardados"}${desde ? ` <span class="hint">(desde el ${desde})</span>` : ""}</li>
+        <li>Tu rutina de <b>${nSes}</b> ${nSes === 1 ? "sesión" : "sesiones"} y las series que lleves apuntadas</li>
+        <li>Tus respuestas del cuestionario${profile && profile.name ? ` (${escapeHtml(profile.name)})` : ""}</li>
+        <li>Tus estadísticas, récords y gráficas</li>
+        <li>La piel elegida y el tour, que volverá a salir</li>
+      </ul>`;
+  }
+  resetComprueba();
+  document.getElementById("reset-modal").classList.add("show");
+}
+
+function cerrarReset() {
+  const m = document.getElementById("reset-modal");
+  if (m) m.classList.remove("show");
+}
+
+// El boton no se activa hasta escribir la palabra: en el movil es
+// demasiado facil darle sin querer.
+function resetComprueba() {
+  const inp = document.getElementById("reset-palabra");
+  const btn = document.getElementById("reset-ok");
+  if (!inp || !btn) return;
+  btn.disabled = inp.value.trim().toUpperCase() !== PALABRA_BORRAR;
+}
+
+function confirmarReset() {
+  const inp = document.getElementById("reset-palabra");
+  if (!inp || inp.value.trim().toUpperCase() !== PALABRA_BORRAR) return;
+  try {
+    clavesDatos().forEach(k => localStorage.removeItem(k));
+  } catch (e) {
+    alert("No he podido borrar los datos: " + e.message);
+    return;
+  }
+  // Recarga limpia: arranca como la primera vez, con el cuestionario
+  location.replace(location.pathname);
+}
+
 // ---- piel clara / oscura ----
 const THEME_KEY = "rutina-torso-pierna-theme-v1";
 const TEMAS = { auto: "Según el móvil", light: "Claro", dark: "Oscuro" };
@@ -4308,6 +4417,16 @@ function renderPerfilResumen(body, p) {
     </div>
 
     ${renderEvidencia()}
+
+    <div class="form-card peligro">
+      <h3>Empezar de cero</h3>
+      <p class="fc-help">Borra del todo lo que la app guarda en este móvil y la deja como recién instalada: volverás a ver el cuestionario desde la primera pregunta.</p>
+      <p class="fc-help"><b>No se puede deshacer</b>, así que descarga antes una copia si quieres poder volver.</p>
+      <div class="form-actions">
+        <button class="btn-ghost" onclick="exportRoutine()">⬇️ Descargar copia primero</button>
+        <button class="btn-peligro" onclick="abrirReset()">🗑️ Borrar todos mis datos</button>
+      </div>
+    </div>
   `;
 }
 
@@ -5318,7 +5437,7 @@ document.getElementById("media-modal")?.addEventListener("click", (e) => {
 // =========================================================
 // Service Worker (PWA) + aviso de actualización
 // =========================================================
-const APP_VERSION = "v18";
+const APP_VERSION = "v19";
 document.getElementById("app-version").textContent =
   `Impulso ${APP_VERSION} · actualiza sola al abrir con conexión`;
 
