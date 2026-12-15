@@ -1297,6 +1297,110 @@
   .mb-fill.alto { background: var(--accent); }
   .mb-fill.fuera { background: var(--panel-3); }
   .form-card h3 .hint { font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: 0; text-transform: none; margin-left: 6px; }
+  /* ---- cuestionario paso a paso ---- */
+  .wiz { max-width: 540px; margin: 0 auto; }
+  .wiz-bar { height: 5px; background: var(--panel-2); border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
+  .wiz-bar i {
+    display: block; height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--brand-1), var(--brand-2));
+    transition: width .3s ease;
+  }
+  .wiz-paso { font-size: 12px; font-weight: 700; letter-spacing: .8px; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 12px; }
+  .wiz-card { animation: wizIn .26s ease both; }
+  .wiz-icono { font-size: 34px; line-height: 1; margin-bottom: 8px; }
+  .wiz-card h3 { font-size: 21px; letter-spacing: -.4px; margin-bottom: 6px; }
+  .wiz-nav { display: flex; gap: 10px; margin-top: 14px; }
+  .wiz-nav button { flex: 1; justify-content: center; }
+  .wiz-nav .btn-primary:disabled { opacity: .45; cursor: default; }
+  @keyframes wizIn { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+  @media (prefers-reduced-motion: reduce) { .wiz-card { animation: none } }
+
+  /* ---- lista de respuestas editables ---- */
+  .resp-list { display: flex; flex-direction: column; gap: 2px; }
+  .resp-row {
+    display: flex; align-items: center; gap: 11px; width: 100%; text-align: left;
+    background: none; border: none; border-bottom: 1px solid var(--border);
+    padding: 11px 2px; font-family: inherit; color: var(--text); cursor: pointer;
+  }
+  .resp-row:last-child { border-bottom: none; }
+  .resp-row:active { background: var(--panel-2); }
+  .resp-ico { font-size: 19px; flex: 0 0 24px; }
+  .resp-txt { flex: 1; min-width: 0; }
+  .resp-q { display: block; font-size: 12.5px; color: var(--muted); }
+  .resp-a { display: block; font-size: 15px; font-weight: 600; margin-top: 1px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .resp-go { font-size: 14px; opacity: .55; flex: 0 0 auto; }
+
+  /* ---- pantalla de carga ---- */
+  #splash {
+    position: fixed; inset: 0; z-index: 3000;
+    background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; transition: opacity .32s ease, visibility .32s;
+  }
+  #splash.go { opacity: 0; visibility: hidden; }
+  .splash-logo { animation: splashPop .5s cubic-bezier(.2,1.3,.4,1) both; }
+  .splash-logo svg { display: block; filter: drop-shadow(0 10px 26px rgba(249,115,22,.35)); }
+  .splash-name { font-size: 22px; font-weight: 800; letter-spacing: -.5px; margin-top: 16px; }
+  .splash-sub { font-size: 13.5px; color: var(--muted); }
+  .splash-bar {
+    width: 128px; height: 4px; border-radius: 3px; overflow: hidden;
+    background: var(--panel-2); margin-top: 22px;
+  }
+  .splash-bar i {
+    display: block; height: 100%; width: 40%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--brand-1), var(--brand-2));
+    animation: splashBar 1s ease-in-out infinite;
+  }
+  @keyframes splashPop { from { transform: scale(.72); opacity: 0 } to { transform: none; opacity: 1 } }
+  @keyframes splashBar { 0% { transform: translateX(-110%) } 100% { transform: translateX(330%) } }
+  @media (prefers-reduced-motion: reduce) {
+    .splash-logo, .splash-bar i { animation: none }
+  }
+
+  /* ---- tour de bienvenida ---- */
+  #tour { position: fixed; inset: 0; z-index: 2500; display: none; }
+  #tour.show { display: block; }
+  .tour-scrim { position: absolute; inset: 0; background: var(--scrim); }
+  .tour-card {
+    position: absolute; left: 14px; right: 14px; bottom: calc(78px + env(safe-area-inset-bottom));
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-xl);
+    padding: 18px; box-shadow: var(--shadow-modal);
+  }
+  .tour-emoji { font-size: 30px; line-height: 1; margin-bottom: 8px; }
+  .tour-card h3 { margin: 0 0 6px; font-size: 19px; font-weight: 800; letter-spacing: -.3px; }
+  .tour-card p { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.5; }
+  .tour-foot { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+  .tour-dots { display: flex; gap: 5px; flex: 1; }
+  .tour-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--panel-3); }
+  .tour-dots i.on { background: var(--brand-1); }
+  .tour-skip { background: none; border: none; color: var(--muted); font-size: 13.5px;
+    font-family: inherit; font-weight: 600; cursor: pointer; padding: 6px; }
+  /* el elemento señalado se levanta por encima del velo */
+  .tour-spot { position: relative; z-index: 2600; border-radius: 14px;
+    box-shadow: 0 0 0 4px var(--brand-1), 0 0 0 12px rgba(249,115,22,.25); }
+
+  /* ---- reproductor de demostración ---- */
+  .media-modal { max-width: 520px; }
+  .media-video { width: 100%; border-radius: var(--r-md); background: #000; max-height: 56vh; display: block; }
+  .media-shots { position: relative; border-radius: var(--r-md); overflow: hidden; background: var(--panel-2); }
+  .media-img { width: 100%; display: none; }
+  .media-img.on { display: block; }
+  .media-step {
+    position: absolute; right: 8px; bottom: 8px;
+    background: rgba(0,0,0,.6); color: #fff; font-size: 12px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .media-cred { font-size: 11.5px; color: var(--muted); margin-top: 9px; }
+  .media-aprox {
+    font-size: 12.5px; color: var(--warn); background: var(--warn-soft);
+    border-radius: var(--r-sm); padding: 8px 10px; margin-top: 9px;
+  }
+  .media-none { text-align: center; padding: 14px 0; }
+  .media-none p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .media-btn { font-family: inherit; }
+
   .mezcla { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
   .mz-head { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
   .mz-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 4px 0; font-size: 14px; }
@@ -1364,6 +1468,41 @@
 </style>
 </head>
 <body>
+
+<!-- =========================================================
+     Pantalla de carga. Se pinta antes que nada y se retira sola
+     cuando la app termina de arrancar.
+     ========================================================= -->
+<div id="splash">
+  <div class="splash-logo">
+    <svg viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Calculadora RIR">
+      <defs>
+        <linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f97316"/><stop offset="1" stop-color="#fbbf24"/>
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="92" height="92" rx="24" fill="url(#sg)"/>
+      <g fill="#fff">
+        <rect x="18" y="41" width="9"  height="14" rx="3"/>
+        <rect x="69" y="41" width="9"  height="14" rx="3"/>
+        <rect x="28" y="34" width="12" height="28" rx="4"/>
+        <rect x="56" y="34" width="12" height="28" rx="4"/>
+        <rect x="40" y="44" width="16" height="8"  rx="3"/>
+      </g>
+    </svg>
+  </div>
+  <div class="splash-name">Calculadora RIR</div>
+  <div class="splash-sub">Tu rutina, serie a serie</div>
+  <div class="splash-bar"><i></i></div>
+</div>
+<script>
+  // Si algo fallara al arrancar, la pantalla de carga no debe dejar
+  // la app bloqueada: a los 4 s se quita pase lo que pase.
+  setTimeout(function () {
+    var sp = document.getElementById("splash");
+    if (sp) sp.classList.add("go");
+  }, 4000);
+</script>
 
 <!-- =========================================================
      VISTA: INICIO
@@ -1553,6 +1692,30 @@
 
 <div id="perfil-body"></div>
 </section>
+
+<div class="modal-backdrop" id="media-modal">
+  <div class="modal media-modal">
+    <h3 id="media-title">Ejercicio</h3>
+    <div id="media-body"></div>
+    <div class="modal-actions">
+      <button onclick="cerrarMedia()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div id="tour">
+  <div class="tour-scrim" onclick="tourSiguiente()"></div>
+  <div class="tour-card">
+    <div class="tour-emoji" id="tour-emoji"></div>
+    <h3 id="tour-tit"></h3>
+    <p id="tour-txt"></p>
+    <div class="tour-foot">
+      <div class="tour-dots" id="tour-dots"></div>
+      <button class="tour-skip" onclick="tourFin()">Saltar</button>
+      <button class="btn-primary" id="tour-next" onclick="tourSiguiente()">Siguiente</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 <!-- =========================================================
@@ -2169,10 +2332,176 @@ function rirRangeLabel(ex) {
 
 // Enlace de referencia técnica: el propio del ejercicio si lo has fijado,
 // si no una búsqueda en YouTube. Así funciona también con ejercicios nuevos.
+// ---------------------------------------------------------------
+// Demostracion concreta de cada ejercicio, no una busqueda generica.
+//  t:"v" -> video MP4 de wger.de (CC BY-SA 4.0, autor en .a)
+//  t:"i" -> secuencia de fotos de free-exercise-db (Unlicense)
+//  ap:1  -> aproximacion: mismo patron de movimiento, implemento distinto
+// Las 69 URLs se comprobaron una a una antes de escribirlas aqui.
+// ---------------------------------------------------------------
+const MEDIA = {
+  "Abductores en máquina":{t:"v",u:"https://wger.de/media/exercise-video/1748/a98aa4e6-59be-44f0-83a6-f389e7395d8a.mp4",a:"Goulart"},
+  "Aperturas con mancuernas":{t:"v",u:"https://wger.de/media/exercise-video/238/8b5935a2-0cfb-4579-9e8f-40b6218d1d25.MP4",a:"Goulart"},
+  "Aperturas en polea":{t:"v",u:"https://wger.de/media/exercise-video/1922/ca41bcdc-e07b-40d3-a8c5-49cc59713710.MP4",a:"Goulart"},
+  "Contractora de pecho (peck deck)":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Butterfly/0.jpg", "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Butterfly/1.jpg"],a:"free-exercise-db"},
+  "Crunch en polea":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Crunch/0.jpg", "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Crunch/1.jpg"],a:"free-exercise-db"},
+  "Curl Scott":{t:"v",u:"https://wger.de/media/exercise-video/465/be212721-5167-4a2f-9a16-70d8a8c5aec7.mp4",a:"Goulart"},
+  "Curl con barra EZ":{t:"v",u:"https://wger.de/media/exercise-video/91/116bd377-03f1-4cbb-b766-0e7b71fedc77.mp4",a:"Goulart",ap:1},
+  "Curl con mancuernas":{t:"v",u:"https://wger.de/media/exercise-video/92/4b2bd6aa-6104-48c1-a7db-4a333dc2aff0.mp4",a:"Goulart"},
+  "Curl en polea":{t:"v",u:"https://wger.de/media/exercise-video/95/8294680f-3e56-4947-af14-9d66645dd8e2.MP4",a:"Goulart"},
+  "Curl femoral sentado":{t:"v",u:"https://wger.de/media/exercise-video/366/b230ec0b-1c08-4578-9d27-7e7fd5ff6392.mp4",a:"Goulart"},
+  "Curl femoral tumbado":{t:"v",u:"https://wger.de/media/exercise-video/365/61c8c988-2a61-4254-b992-52f68b822eff.mp4",a:"Goulart"},
+  "Curl martillo":{t:"v",u:"https://wger.de/media/exercise-video/272/90caa959-13da-4620-94cb-d99212158bb8.mp4",a:"Goulart"},
+  "Dominadas":{t:"v",u:"https://wger.de/media/exercise-video/475/11ab2a25-ca6b-481f-9161-1043c17e2534.mp4",a:"Goulart"},
+  "Dominadas asistidas en máquina":{t:"v",u:"https://wger.de/media/exercise-video/477/ad0da0a4-fe77-4c21-ba44-abb85a603f5f.mp4",a:"Goulart"},
+  "Elevaciones de piernas colgado":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hanging_Leg_Raise/0.jpg", "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hanging_Leg_Raise/1.jpg"],a:"free-exercise-db"},
+  "Elevaciones laterales con botellas":{t:"v",u:"https://wger.de/media/exercise-video/348/db747ec0-6f38-4735-a0e4-5e5048a7536c.mp4",a:"Goulart",ap:1},
+  "Elevaciones laterales con mancuernas":{t:"v",u:"https://wger.de/media/exercise-video/348/db747ec0-6f38-4735-a0e4-5e5048a7536c.mp4",a:"Goulart"},
+  "Elevaciones laterales en máquina":{t:"v",u:"https://wger.de/media/exercise-video/1744/252137db-e041-426c-8445-dc1278283e1d.mp4",a:"Goulart"},
+  "Elevaciones laterales en polea":{t:"v",u:"https://wger.de/media/exercise-video/348/db747ec0-6f38-4735-a0e4-5e5048a7536c.mp4",a:"Goulart",ap:1},
+  "Elevación de gemelo de pie":{t:"v",u:"https://wger.de/media/exercise-video/622/53776e4d-a2f3-4042-b3c1-b0f2be2d99af.mp4",a:"Goulart"},
+  "Extensión de cuádriceps":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leg_Extensions/0.jpg", "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leg_Extensions/1.jpg"],a:"free-exercise-db"},
+  "Extensión de tríceps con mancuerna":{t:"v",u:"https://wger.de/media/exercise-video/211/12fa59a1-5578-4b5c-bb23-f71bc98afa09.MP4",a:"Goulart"},
+  "Extensión de tríceps en polea con cuerda":{t:"v",u:"https://wger.de/media/exercise-video/1900/007caf9d-6be0-4e9e-8b72-577a666d23e5.MP4",a:"Goulart"},
+  "Extensión de tríceps sobre cabeza en polea":{t:"v",u:"https://wger.de/media/exercise-video/1513/fd300c18-73e5-4441-a863-833e5bde49a2.MP4",a:"Goulart"},
+  "Face pulls en polea":{t:"v",u:"https://wger.de/media/exercise-video/222/8cce1853-e034-4953-8c41-0ba52b4442e7.mp4",a:"Goulart"},
+  "Flexiones":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pushups/0.jpg", "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pushups/1.jpg"],a:"free-exercise-db"},
+  "Flexiones con pies elevados":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Push-Up/0.jpg", "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Push-Up/1.jpg"],a:"free-exercise-db"},
+  "Flexiones diamante":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pushups_Close_and_Wide_Hand_Positions/0.jpg", "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pushups_Close_and_Wide_Hand_Positions/1.jpg"],a:"free-exercise-db",ap:1},
+  "Flexiones pike":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Handstand_Push-Ups/0.jpg", "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Handstand_Push-Ups/1.jpg"],a:"free-exercise-db",ap:1},
+  "Fondos en banco":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bench_Dips/0.jpg", "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bench_Dips/1.jpg"],a:"free-exercise-db"},
+  "Fondos en paralelas":{t:"v",u:"https://wger.de/media/exercise-video/194/7bd969ea-a602-420b-ab92-607388f2f91b.mp4",a:"Goulart"},
+  "Gemelo con mancuerna":{t:"v",u:"https://wger.de/media/exercise-video/622/53776e4d-a2f3-4042-b3c1-b0f2be2d99af.mp4",a:"Goulart",ap:1},
+  "Gemelo de pie en máquina":{t:"v",u:"https://wger.de/media/exercise-video/622/53776e4d-a2f3-4042-b3c1-b0f2be2d99af.mp4",a:"Goulart"},
+  "Gemelo sentado":{t:"v",u:"https://wger.de/media/exercise-video/590/aced4d22-1d08-49a0-90e8-09b2c07b7f00.mp4",a:"Goulart"},
+  "Hip thrust con barra":{t:"v",u:"https://wger.de/media/exercise-video/294/c6cf78b8-25b8-4afe-854b-6d29af10fcc9.mp4",a:"Goulart"},
+  "Hip thrust con mancuerna":{t:"v",u:"https://wger.de/media/exercise-video/294/c6cf78b8-25b8-4afe-854b-6d29af10fcc9.mp4",a:"Goulart",ap:1},
+  "Jalón agarre neutro":{t:"v",u:"https://wger.de/media/exercise-video/1928/d8be6b5f-b1c1-4ba2-9f78-2b9ac23556bb.mp4",a:"Goulart",ap:1},
+  "Jalón al pecho en polea":{t:"v",u:"https://wger.de/media/exercise-video/355/f4e760e3-bc34-4aa1-a1b4-650a07338377.mp4",a:"Goulart"},
+  "Patada de glúteo en polea":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Glute_Kickback/0.jpg"],a:"free-exercise-db"},
+  "Patada de glúteo en suelo":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Glute_Kickback/0.jpg"],a:"free-exercise-db",ap:1},
+  "Peso muerto rumano con barra":{t:"v",u:"https://wger.de/media/exercise-video/507/b683ff23-5eb7-4631-bd82-12ca7cd61165.mp4",a:"Goulart"},
+  "Peso muerto rumano con mancuernas":{t:"v",u:"https://wger.de/media/exercise-video/507/b683ff23-5eb7-4631-bd82-12ca7cd61165.mp4",a:"Goulart",ap:1},
+  "Plancha abdominal":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plank/0.jpg", "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plank/1.jpg"],a:"free-exercise-db"},
+  "Prensa de piernas":{t:"v",u:"https://wger.de/media/exercise-video/371/ead7ed04-41e9-46f2-86c4-72694229ba72.mp4",a:"Goulart"},
+  "Press banca con barra":{t:"v",u:"https://wger.de/media/exercise-video/73/636fc5a2-b156-4de7-9c1a-6f9ff8a74ccb.MP4",a:"Goulart"},
+  "Press banca con mancuernas":{t:"v",u:"https://wger.de/media/exercise-video/75/9b11376f-ba10-4e74-b43d-fd22a077e960.mp4",a:"Goulart"},
+  "Press francés":{t:"v",u:"https://wger.de/media/exercise-video/246/0f5dd0d2-6c1e-4482-bdd5-6d4532e2e64d.mp4",a:"Goulart"},
+  "Press hombros con mancuernas":{t:"v",u:"https://wger.de/media/exercise-video/567/f8d771f9-492f-4743-a45d-747a3ef735ae.mp4",a:"Goulart"},
+  "Press hombros en máquina":{t:"v",u:"https://wger.de/media/exercise-video/543/73d2d156-0e3d-4a2b-8849-a3365863e83a.mp4",a:"Goulart"},
+  "Press inclinado con barra":{t:"v",u:"https://wger.de/media/exercise-video/538/1add5513-4c51-49d1-affe-e8ccfc6a4526.mp4",a:"Goulart"},
+  "Press inclinado con mancuernas":{t:"v",u:"https://wger.de/media/exercise-video/537/e8987644-a057-43e4-a404-b9794dfe23ad.mp4",a:"Goulart"},
+  "Press inclinado en máquina":{t:"v",u:"https://wger.de/media/exercise-video/1773/616c91f9-2970-4632-958f-a41a4a699bdd.MP4",a:"Goulart"},
+  "Press militar con barra":{t:"v",u:"https://wger.de/media/exercise-video/566/7e0d9484-1226-486c-9c57-990fac0e258a.mp4",a:"Goulart"},
+  "Press pecho en máquina":{t:"v",u:"https://wger.de/media/exercise-video/1694/f6e35627-9e39-4feb-92be-21e7837afe0c.MP4",a:"Goulart"},
+  "Puente de glúteo a una pierna":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Single_Leg_Glute_Bridge/0.jpg", "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Single_Leg_Glute_Bridge/1.jpg"],a:"free-exercise-db"},
+  "Pájaros con mancuernas":{t:"v",u:"https://wger.de/media/exercise-video/82/9f73d70f-3a98-4217-8721-1497b033e224.mp4",a:"Goulart"},
+  "Pájaros en máquina":{t:"v",u:"https://wger.de/media/exercise-video/1775/4e40061f-6f69-4ba0-9938-af7081180401.mp4",a:"Goulart"},
+  "Pájaros en suelo":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Flyes/0.jpg", "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Flyes/1.jpg"],a:"free-exercise-db"},
+  "Remo con barra":{t:"v",u:"https://wger.de/media/exercise-video/83/087194df-3359-4137-a902-9f8d20a79d1f.mp4",a:"Goulart"},
+  "Remo con mancuerna a una mano":{t:"v",u:"https://wger.de/media/exercise-video/81/e77555c7-8165-44c9-904d-2007471d8232.mp4",a:"Goulart"},
+  "Remo con pecho apoyado":{t:"v",u:"https://wger.de/media/exercise-video/380/ecf00a6d-4f92-4ee6-88eb-dbc4ba613120.mp4",a:"Goulart"},
+  "Remo invertido":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Inverted_Row/0.jpg", "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Inverted_Row/1.jpg"],a:"free-exercise-db"},
+  "Remo sentado en polea":{t:"v",u:"https://wger.de/media/exercise-video/1117/164a6d0d-dacf-44f3-81f1-8e74a35b0300.mp4",a:"Goulart"},
+  "Rueda abdominal":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ab_Roller/0.jpg", "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ab_Roller/1.jpg"],a:"free-exercise-db"},
+  "Sentadilla con barra":{t:"v",u:"https://wger.de/media/exercise-video/615/4a49b327-60a9-4e14-838f-42146a0f8c47.mp4",a:"Goulart"},
+  "Sentadilla con peso corporal":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bodyweight_Squat/0.jpg", "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bodyweight_Squat/1.jpg"],a:"free-exercise-db"},
+  "Sentadilla goblet con mancuerna":{t:"i",u:["https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Goblet_Squat/0.jpg", "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Goblet_Squat/1.jpg"],a:"free-exercise-db"},
+  "Sentadilla hack":{t:"v",u:"https://wger.de/media/exercise-video/1414/c2928ee4-f89a-458c-aa44-eadc36049a17.mp4",a:"Goulart"},
+  "Zancadas con mancuernas":{t:"v",u:"https://wger.de/media/exercise-video/205/93b5f6bd-bddc-4a47-9a7c-f1be45c52b1c.mp4",a:"Goulart"},
+};
+
+function mediaDe(ex) {
+  if (ex.media && /^https?:\/\//i.test(ex.media)) {
+    return { t: "url", u: ex.media, a: null, propio: true };
+  }
+  return MEDIA[ex.name] || null;
+}
+
+// Si no hay demostracion propia queda la busqueda, pero ya no es lo normal
 function exerciseMediaUrl(ex) {
   if (ex.media && /^https?:\/\//i.test(ex.media)) return ex.media;
   return "https://www.youtube.com/results?search_query=" +
          encodeURIComponent(`como hacer ${ex.name} tecnica correcta`);
+}
+
+let mediaSlide = 0, mediaTimer = null;
+
+function abrirMedia(exName) {
+  const ex = { name: exName };
+  // buscar el ejercicio real para respetar un enlace propio
+  for (const s of routine.sessions) {
+    const hit = s.exercises.find(e => e.name === exName);
+    if (hit) { ex.media = hit.media; break; }
+  }
+  const m = mediaDe(ex);
+  const cont = document.getElementById("media-body");
+  const tit = document.getElementById("media-title");
+  if (!cont || !tit) return;
+  tit.textContent = exName;
+
+  if (!m) {
+    cont.innerHTML = `<div class="media-none">
+        <p>Todavía no tengo una demostración guardada de este ejercicio.</p>
+        <a class="btn-primary" href="${escapeHtml(exerciseMediaUrl(ex))}" target="_blank" rel="noopener noreferrer">Buscarlo en YouTube</a>
+      </div>`;
+  } else if (m.t === "url") {
+    cont.innerHTML = `<div class="media-none">
+        <p>Tienes guardado tu propio enlace para este ejercicio.</p>
+        <a class="btn-primary" href="${escapeHtml(m.u)}" target="_blank" rel="noopener noreferrer">Abrir mi enlace</a>
+      </div>`;
+  } else if (m.t === "v") {
+    cont.innerHTML = `
+      <video class="media-video" controls playsinline muted loop preload="metadata"
+             src="${escapeHtml(m.u)}"></video>
+      ${m.ap ? `<div class="media-aprox">Es el mismo movimiento, pero en el vídeo se hace con otro material.</div>` : ""}
+      <div class="media-cred">Vídeo de <b>${escapeHtml(m.a)}</b> en wger.de · CC BY-SA 4.0</div>`;
+    const v = cont.querySelector("video");
+    if (v) {
+      v.play().catch(() => {});
+      // En el gimnasio la cobertura falla: avisar en vez de dejar un hueco negro
+      v.addEventListener("error", () => {
+        v.outerHTML = `<div class="media-none"><p>No he podido cargar el vídeo.
+          Comprueba la conexión e inténtalo otra vez.</p></div>`;
+      });
+    }
+  } else {
+    mediaSlide = 0;
+    const fotos = m.u;
+    cont.innerHTML = `
+      <div class="media-shots">
+        ${fotos.map((u, i) => `<img class="media-img${i ? "" : " on"}" src="${escapeHtml(u)}" alt="Posición ${i + 1}">`).join("")}
+        ${fotos.length > 1 ? `<div class="media-step">1 / ${fotos.length}</div>` : ""}
+      </div>
+      ${m.ap ? `<div class="media-aprox">Es el mismo movimiento, pero en las fotos se hace con otro material.</div>` : ""}
+      <div class="media-cred">Fotos de free-exercise-db · dominio público</div>`;
+    const imgs = cont.querySelectorAll(".media-img");
+    // Si no hay cobertura, decirlo en vez de dejar el hueco roto
+    imgs.forEach(im => im.addEventListener("error", () => {
+      clearInterval(mediaTimer); mediaTimer = null;
+      const caja = cont.querySelector(".media-shots");
+      if (caja) caja.innerHTML = `<div class="media-none"><p>No he podido cargar las fotos.
+        Comprueba la conexión e inténtalo otra vez.</p></div>`;
+    }, { once: true }));
+    if (fotos.length > 1) {
+      const paso = cont.querySelector(".media-step");
+      clearInterval(mediaTimer);
+      mediaTimer = setInterval(() => {
+        mediaSlide = (mediaSlide + 1) % imgs.length;
+        imgs.forEach((im, i) => im.classList.toggle("on", i === mediaSlide));
+        if (paso) paso.textContent = `${mediaSlide + 1} / ${imgs.length}`;
+      }, 1100);
+    }
+  }
+  document.getElementById("media-modal").classList.add("show");
+}
+
+function cerrarMedia() {
+  clearInterval(mediaTimer); mediaTimer = null;
+  const mm = document.getElementById("media-modal");
+  if (mm) mm.classList.remove("show");
+  const cont = document.getElementById("media-body");
+  if (cont) cont.innerHTML = "";   // detiene el vídeo y libera la descarga
 }
 
 // Clasifica una serie comparando reps-hasta-el-fallo (reps + RIR) con la
@@ -2565,7 +2894,7 @@ function buildExerciseCard(s, ex) {
         <span class="ex-chevron">▶</span>
         ${ex.group ? `<span class="ss-badge">⇄ SS ${escapeHtml(ex.group)}</span>` : ""}
         <span>${escapeHtml(ex.name)}</span>
-        <a class="media-btn${pinned}" href="${escapeHtml(mediaUrl)}" target="_blank" rel="noopener noreferrer" title="${mediaTitle}">🎥</a>
+        <button type="button" class="media-btn${pinned}" onclick="event.stopPropagation(); abrirMedia(${escapeHtml(JSON.stringify(ex.name))})" title="${mediaTitle}">🎥</button>
         <span class="ex-progress" id="prog-${s.id}-${ex.id}">0/${ex.sets}</span>
         <span class="next-weight-pill hidden" id="pill-${s.id}-${ex.id}"></span>
       </div>
@@ -2580,7 +2909,6 @@ function buildExerciseCard(s, ex) {
       </div>
       <div class="ex-tip">${rirTip(ex)}</div>
     `;
-    header.querySelector(".media-btn").addEventListener("click", (e) => e.stopPropagation());
     header.addEventListener("click", () => toggleExercise(s.id, ex.id));
   }
   el.appendChild(header);
@@ -2869,6 +3197,64 @@ const OBJETIVOS = {
 };
 
 const MAX_OBJETIVOS = 2;
+
+// ---------------------------------------------------------------
+// Tour de bienvenida: sólo la primera vez, y señalando el sitio real
+// de la pantalla en vez de contarlo de palabra.
+// ---------------------------------------------------------------
+const TOUR_KEY = "rutina-torso-pierna-tour-v1";
+const TOUR = [
+  { e: "👋", t: "Esto es tu rutina", x: "Ya tienes un plan hecho a tu medida. Te enseño en 5 pasos cómo se usa; se tarda menos que en atarte las zapatillas.", sel: null, vista: "home" },
+  { e: "🏋️", t: "Apunta cada serie", x: "En Entrenar escribes el peso que has movido, las repeticiones que te han salido y las que te sobraban. Nada más.", sel: '#bottom-nav button[data-view="entreno"]', vista: "entreno" },
+  { e: "🎥", t: "¿No sabes hacerlo?", x: "El botón de la cámara en cada ejercicio te enseña un vídeo de cómo se hace. Están dentro de la app, no hace falta buscar nada.", sel: ".media-btn", vista: "entreno" },
+  { e: "⚖️", t: "Te digo con cuánto seguir", x: "Con lo que apuntas calculo el peso de la siguiente serie y con cuánto empezar el próximo día. Si te sobraron repeticiones, subo; si te quedaste corto, bajo.", sel: ".next-weight-pill, .ex-dots", vista: "entreno" },
+  { e: "📈", t: "Mira cómo avanzas", x: "Al terminar, guarda el entreno. En Progreso ves tu volumen, tu fuerza estimada y tus récords semana a semana.", sel: '#bottom-nav button[data-view="stats"]', vista: "stats" },
+];
+let tourPaso = 0;
+
+function tourVisto() { try { return localStorage.getItem(TOUR_KEY) === "1"; } catch (e) { return true; } }
+
+function tourEmpezar() {
+  tourPaso = 0;
+  const t = document.getElementById("tour");
+  if (!t) return;
+  t.classList.add("show");
+  tourPinta();
+}
+
+function tourLimpia() {
+  document.querySelectorAll(".tour-spot").forEach(el => el.classList.remove("tour-spot"));
+}
+
+function tourPinta() {
+  const p = TOUR[tourPaso];
+  if (!p) return tourFin();
+  if (p.vista && currentView !== p.vista) showView(p.vista);
+  tourLimpia();
+  if (p.sel) {
+    const el = document.querySelector(p.sel);
+    if (el) {
+      el.classList.add("tour-spot");
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }
+  document.getElementById("tour-emoji").textContent = p.e;
+  document.getElementById("tour-tit").textContent = p.t;
+  document.getElementById("tour-txt").textContent = p.x;
+  document.getElementById("tour-next").textContent = tourPaso === TOUR.length - 1 ? "¡Vamos!" : "Siguiente";
+  document.getElementById("tour-dots").innerHTML =
+    TOUR.map((_, i) => `<i class="${i === tourPaso ? "on" : ""}"></i>`).join("");
+}
+
+function tourSiguiente() { tourPaso++; tourPinta(); }
+
+function tourFin() {
+  tourLimpia();
+  const t = document.getElementById("tour");
+  if (t) t.classList.remove("show");
+  try { localStorage.setItem(TOUR_KEY, "1"); } catch (e) {}
+  showView("home");
+}
 
 // ---- piel clara / oscura ----
 const THEME_KEY = "rutina-torso-pierna-theme-v1";
@@ -3632,76 +4018,270 @@ function profileComplete(p) {
 }
 
 // ---------- formulario ----------
-function renderPerfil() {
-  const body = document.getElementById("perfil-body");
-  if (!body) return;
-  if (!draftProfile) draftProfile = profile ? deepClone(profile) : defaultProfile();
-  const p = draftProfile;
-  const esNuevo = !profileComplete(profile);
+// ---------------------------------------------------------------
+// El cuestionario es una lista de pasos. Se usa de dos formas:
+//  - de alta: un paso por pantalla, uno detrás de otro
+//  - ya con perfil: la lista de respuestas, y al tocar una se abre
+//    sólo ese paso para cambiarla
+// ---------------------------------------------------------------
+let wizPaso = 0;         // paso actual del alta
+let editando = null;     // id del paso que se está cambiando desde el perfil
 
-  const chipRow = (field, opts, multi, max) => `<div class="chips">` + Object.entries(opts).map(([k, v]) => {
+function chipsDe(p) {
+  return (field, opts, multi, max) => `<div class="chips">` + Object.entries(opts).map(([k, v]) => {
     const cur = p[field];
     const sel = multi ? (Array.isArray(cur) ? cur : (cur ? [cur] : [])).includes(k) : cur === k;
     const label = typeof v === "string" ? v : v.label;
     return `<button type="button" class="chip wide${sel ? " sel" : ""}" onclick="pickField('${field}','${k}',${!!multi},${max || 0})">${escapeHtml(label)}</button>`;
   }).join("") + `</div>`;
+}
 
-  body.innerHTML = `
-    ${esNuevo ? `
-    <div class="form-card" style="border-color:var(--accent)">
-      <h3>👋 Vamos a montar tu rutina</h3>
-      <p class="fc-help">Responde estas preguntas y la app te genera un plan ajustado a tus días, tu tiempo, tu material y tu nivel. Podrás retocar cualquier cosa después, ejercicio a ejercicio.</p>
-      <p class="fc-help" style="margin-bottom:12px">Nada se sustituye hasta que pulses <b>Generar mi rutina</b> al final, así que puedes rellenarlo sólo para guardar tus datos y seguir con la rutina que ya tienes.</p>
-      <div class="form-actions">
-        <button class="btn-ghost" onclick="showView('entreno')">Ahora no, ir a mi rutina</button>
-      </div>
-    </div>` : `
-    <div class="profile-summary" id="perfil-resumen">${profileSummaryHtml()}</div>`}
-
-    <div class="form-card">
-      <h3>Sobre ti</h3>
-      <p class="fc-help">La edad ajusta el margen de seguridad (a partir de 55 se trabaja con un RIR algo más alto y menos series en los básicos). El peso corporal se usa como punto de partida en las estadísticas.</p>
+const PASOS = [
+  {
+    id: "nombre", icono: "👋", titulo: "¿Cómo te llamas?",
+    ayuda: "Sólo para saludarte en la pantalla de inicio. Puedes dejarlo en blanco.",
+    ok: () => true,
+    resumen: p => p.name || "sin nombre",
+    cuerpo: p => `
       <div class="field">
-        <label>Nombre <span class="hint">opcional, sólo para saludarte</span></label>
         <input type="text" id="f-name" value="${escapeHtml(p.name || "")}" placeholder="Tu nombre" autocomplete="off">
-      </div>
+      </div>`,
+  },
+  {
+    id: "edad", icono: "🎂", titulo: "¿Qué edad tienes?",
+    ayuda: "A partir de 55 el plan trabaja con un RIR algo más alto y menos series en los básicos, que es lo que recomienda la NSCA para adultos mayores.",
+    ok: p => !!p.age,
+    resumen: p => p.age ? `${p.age} años${p.sex === "h" ? " · hombre" : p.sex === "m" ? " · mujer" : ""}` : "—",
+    cuerpo: p => `
       <div class="field-row">
         <div class="field">
           <label>Edad</label>
           <input type="number" id="f-age" min="12" max="99" value="${p.age ?? ""}" placeholder="30" inputmode="numeric">
         </div>
         <div class="field">
-          <label>Sexo</label>
+          <label>Sexo <span class="hint">opcional</span></label>
           <select id="f-sex">
             <option value=""${!p.sex ? " selected" : ""}>Prefiero no decirlo</option>
             <option value="h"${p.sex === "h" ? " selected" : ""}>Hombre</option>
             <option value="m"${p.sex === "m" ? " selected" : ""}>Mujer</option>
           </select>
         </div>
-      </div>
+      </div>`,
+  },
+  {
+    id: "cuerpo", icono: "⚖️", titulo: "¿Cuánto pesas?",
+    ayuda: "Es el punto de partida de la gráfica de peso corporal. Opcional, pero sin él esa gráfica queda vacía.",
+    ok: () => true,
+    resumen: p => [p.weight ? p.weight + " kg" : null, p.height ? p.height + " cm" : null].filter(Boolean).join(" · ") || "sin datos",
+    cuerpo: p => `
       <div class="field-row">
-        <div class="field">
-          <label>Altura <span class="hint">cm</span></label>
-          <input type="number" id="f-height" min="120" max="230" value="${p.height ?? ""}" placeholder="175" inputmode="numeric">
-        </div>
         <div class="field">
           <label>Peso <span class="hint">kg</span></label>
           <input type="number" id="f-weight" min="30" max="250" step="0.1" value="${p.weight ?? ""}" placeholder="75" inputmode="decimal">
         </div>
+        <div class="field">
+          <label>Altura <span class="hint">cm</span></label>
+          <input type="number" id="f-height" min="120" max="230" value="${p.height ?? ""}" placeholder="175" inputmode="numeric">
+        </div>
+      </div>`,
+  },
+  {
+    id: "experiencia", icono: "📅", titulo: "¿Cuánto llevas entrenando?",
+    ayuda: "Con pesas y de forma regular. Define cuántas series por músculo y semana te tocan, y cuánto margen al fallo: por debajo de 6 meses se trabaja más lejos del fallo para asentar la técnica.",
+    ok: p => !!p.experience,
+    resumen: p => (EXPERIENCIA[p.experience] || {}).label || "—",
+    cuerpo: (p, chip) => `<div class="field">${chip("experience", EXPERIENCIA, false)}</div>`,
+  },
+  {
+    id: "objetivo", icono: "🎯", titulo: "¿Qué quieres conseguir?",
+    ayuda: "Marca uno, o combina dos. Si combinas, el ejercicio principal se lleva el rango más pesado y los aislados el más ligero, que es como se entrena cuando quieres fuerza y músculo a la vez.",
+    ok: p => objetivosDe(p).length > 0,
+    resumen: p => objetivoLabel(p),
+    cuerpo: (p, chip) => `<div class="field">${chip("goal", OBJETIVOS, true, MAX_OBJETIVOS)}</div>${mezclaResumenHtml(p)}`,
+  },
+  {
+    id: "alcance", icono: "🫀", titulo: "¿Qué parte del cuerpo?",
+    ayuda: "Normalmente querrás cuerpo completo. Los planes parciales existen porque mucha gente entrena sólo torso en el gimnasio y la pierna la lleva aparte, o al revés.",
+    ok: () => true,
+    resumen: p => alcanceDe(p).label,
+    cuerpo: (p, chip) => `
+      <div class="field">${chip("scope", ALCANCES, false)}</div>
+      ${p.scope && p.scope !== "completo" ? `<p class="fc-help" style="margin:0;color:var(--warn)">⚠️ Un plan parcial deja ${p.scope === "torso" ? "pierna y glúteo" : "pecho, espalda, hombro y brazos"} sin trabajo de fuerza. Es una decisión tuya, no una recomendación de la app.</p>` : ""}`,
+  },
+  {
+    id: "dias", icono: "🗓️", titulo: "¿Cuántos días a la semana?",
+    ayuda: "Sé realista: es mejor cumplir 3 días que fallar 5. Marca también qué días sueles ir y te aviso en la pantalla de inicio.",
+    ok: p => !!p.days,
+    resumen: p => `${p.days} días` + ((p.weekdays || []).length ? ` · ${(p.weekdays || []).map(i => DIAS_SEMANA[i]).join(" ")}` : ""),
+    cuerpo: p => `
+      <div class="field">
+        <label>Días por semana</label>
+        <div class="days-row">
+          ${[2,3,4,5,6].map(d => `<button type="button" class="day-chip${p.days === d ? " sel" : ""}" onclick="pickDays(${d})">${d}</button>`).join("")}
+        </div>
       </div>
-    </div>
+      <div class="field">
+        <label>Qué días sueles ir <span class="hint">opcional</span></label>
+        <div class="days-row">
+          ${DIAS_SEMANA.map((d, i) => `<button type="button" class="day-chip${(p.weekdays || []).includes(i) ? " sel" : ""}" onclick="toggleWeekday(${i})">${d}</button>`).join("")}
+        </div>
+      </div>`,
+  },
+  {
+    id: "minutos", icono: "⏱️", titulo: "¿Cuánto rato tienes por sesión?",
+    ayuda: "Contando los descansos entre series, que es la mayor parte del tiempo. Si el entreno no cabe, acorto descansos, junto aislados en superseries y por último quito ejercicios.",
+    ok: p => !!p.minutes,
+    resumen: p => `${p.minutes} min`,
+    cuerpo: p => `
+      <div class="field">
+        <div class="days-row">
+          ${[30,45,60,75,90].map(m => `<button type="button" class="day-chip${p.minutes === m ? " sel" : ""}" onclick="pickMinutes(${m})">${m}'</button>`).join("")}
+        </div>
+      </div>`,
+  },
+  {
+    id: "material", icono: "🏋️", titulo: "¿Con qué material cuentas?",
+    ayuda: "Sólo se eligen ejercicios que puedas hacer de verdad con lo que tengas a mano.",
+    ok: p => !!p.equipment,
+    resumen: p => (MATERIAL[p.equipment] || {}).label || "—",
+    cuerpo: (p, chip) => `<div class="field">${chip("equipment", MATERIAL, false)}</div>`,
+  },
+  {
+    id: "prioridades", icono: "⭐", titulo: "¿Algo que quieras priorizar?",
+    ayuda: "Opcional. Cada zona marcada añade un ejercicio de aislamiento extra donde encaje.",
+    ok: () => true,
+    resumen: p => (p.focus || []).length ? (p.focus || []).map(z => ZONAS[z] || z).join(", ") : "nada en especial",
+    cuerpo: (p, chip) => `
+      <div class="field">
+        <label>Zonas a priorizar <span class="hint">puedes marcar varias</span></label>
+        ${chip("focus", zonasEnFoco(p), true)}
+      </div>
+      <div class="field">
+        <label>Lesiones o limitaciones <span class="hint">no filtra ejercicios: es un recordatorio para ti al revisar el plan</span></label>
+        <textarea id="f-limits" spellcheck="false" placeholder="Hombro derecho delicado, evitar press militar con barra…">${escapeHtml(p.limits || "")}</textarea>
+      </div>`,
+  },
+];
+
+const PASO_IDS = PASOS.map(x => x.id);
+function pasoPorId(id) { return PASOS.find(x => x.id === id); }
+
+function engancharInputs() {
+  ["f-name","f-age","f-sex","f-height","f-weight","f-limits"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", readProfileInputs);
+    if (el.tagName === "SELECT") el.addEventListener("change", readProfileInputs);
+  });
+}
+
+// ---- alta: un paso por pantalla ----
+function wizIr(n) {
+  readProfileInputs();
+  const total = PASOS.length;
+  if (n >= total) { wizPaso = total; renderPerfil(); return; }
+  wizPaso = Math.max(0, n);
+  renderPerfil();
+}
+
+function renderWizard(body, p) {
+  const total = PASOS.length;
+  const chip = chipsDe(p);
+
+  if (wizPaso >= total) {   // pantalla final: el plan
+    body.innerHTML = `
+      <div class="wiz">
+        <div class="wiz-bar"><i style="width:100%"></i></div>
+        <div class="wiz-paso">Ya está</div>
+        <div class="form-card">
+          <div class="wiz-icono">🎉</div>
+          <h3>Tu plan está listo</h3>
+          <p class="fc-help">Esto es lo que te he preparado con tus respuestas. Podrás cambiar cualquier ejercicio después, uno a uno.</p>
+          <div class="plan-preview" id="plan-preview">${planPreviewHtml()}</div>
+          <div class="form-actions" style="margin-top:14px">
+            <button class="btn-primary" onclick="applyGeneratedRoutine()">🎯 Crear mi rutina</button>
+          </div>
+          <div class="form-actions" style="margin-top:8px">
+            <button class="btn-ghost" onclick="wizIr(${total - 1})">← Volver</button>
+            <button class="btn-ghost" onclick="saveProfileOnly()">Guardar sólo los datos</button>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const paso = PASOS[wizPaso];
+  const puede = paso.ok(p);
+  body.innerHTML = `
+    <div class="wiz">
+      <div class="wiz-bar"><i style="width:${Math.round((wizPaso / total) * 100)}%"></i></div>
+      <div class="wiz-paso">Pregunta ${wizPaso + 1} de ${total}</div>
+      <div class="form-card wiz-card">
+        <div class="wiz-icono">${paso.icono}</div>
+        <h3>${paso.titulo}</h3>
+        <p class="fc-help">${paso.ayuda}</p>
+        ${paso.cuerpo(p, chip)}
+      </div>
+      <div class="wiz-nav">
+        ${wizPaso > 0 ? `<button class="btn-ghost" onclick="wizIr(${wizPaso - 1})">← Atrás</button>` : `<button class="btn-ghost" onclick="showView('entreno')">Ahora no</button>`}
+        <button class="btn-primary" ${puede ? "" : "disabled"} onclick="wizIr(${wizPaso + 1})">
+          ${puede ? "Siguiente →" : "Elige una opción"}
+        </button>
+      </div>
+    </div>`;
+  engancharInputs();
+}
+
+// ---- ya con perfil: lista de respuestas, cada una editable ----
+function editarPaso(id) { readProfileInputs(); editando = id; renderPerfil(); }
+function cerrarEdicion(guardar) {
+  readProfileInputs();
+  if (guardar) { profile = deepClone(draftProfile); saveProfile(); flash("Cambio guardado"); }
+  else { draftProfile = profile ? deepClone(profile) : defaultProfile(); }
+  editando = null;
+  renderPerfil();
+}
+
+function renderPerfilResumen(body, p) {
+  const chip = chipsDe(p);
+
+  if (editando) {
+    const paso = pasoPorId(editando);
+    body.innerHTML = `
+      <div class="wiz">
+        <div class="form-card wiz-card">
+          <div class="wiz-icono">${paso.icono}</div>
+          <h3>${paso.titulo}</h3>
+          <p class="fc-help">${paso.ayuda}</p>
+          ${paso.cuerpo(p, chip)}
+        </div>
+        <div class="wiz-nav">
+          <button class="btn-ghost" onclick="cerrarEdicion(false)">Cancelar</button>
+          <button class="btn-primary" ${paso.ok(p) ? "" : "disabled"} onclick="cerrarEdicion(true)">Guardar cambio</button>
+        </div>
+        <p class="fc-help" style="text-align:center">El cambio se guarda en tu perfil. Para que afecte a los ejercicios tendrás que <b>regenerar la rutina</b> abajo.</p>
+      </div>`;
+    engancharInputs();
+    return;
+  }
+
+  body.innerHTML = `
+    <div class="profile-summary" id="perfil-resumen">${profileSummaryHtml()}</div>
 
     <div class="form-card">
-      <h3>Tu experiencia</h3>
-      <p class="fc-help">Cuánto tiempo llevas entrenando con pesas de forma regular. Define el volumen de series y el margen de RIR: menos de 6 meses trabaja más lejos del fallo para asentar la técnica.</p>
-      <div class="field">${chipRow("experience", EXPERIENCIA, false)}</div>
-    </div>
-
-    <div class="form-card">
-      <h3>Tu objetivo <span class="hint">uno o dos</span></h3>
-      <p class="fc-help">Marca los rangos de repeticiones, el RIR y los descansos de todo el plan. Puedes <b>combinar dos</b>: el ejercicio principal se lleva el rango más pesado de los dos y los aislados el más ligero, que es como se entrena cuando quieres fuerza y músculo a la vez.</p>
-      <div class="field">${chipRow("goal", OBJETIVOS, true, MAX_OBJETIVOS)}</div>
-      ${mezclaResumenHtml(p)}
+      <h3>Tus respuestas</h3>
+      <p class="fc-help">Toca cualquiera para cambiarla.</p>
+      <div class="resp-list">
+        ${PASOS.map(x => `
+          <button type="button" class="resp-row" onclick="editarPaso('${x.id}')">
+            <span class="resp-ico">${x.icono}</span>
+            <span class="resp-txt">
+              <span class="resp-q">${escapeHtml(x.titulo)}</span>
+              <span class="resp-a">${escapeHtml(x.resumen(p))}</span>
+            </span>
+            <span class="resp-go">✏️</span>
+          </button>`).join("")}
+      </div>
     </div>
 
     <div class="form-card">
@@ -3712,54 +4292,8 @@ function renderPerfil() {
           `<button type="button" class="chip wide${temaGuardado() === k ? " sel" : ""}" onclick="pickTema('${k}')">${v}</button>`
         ).join("")}
       </div></div>
-    </div>
-
-    <div class="form-card">
-      <h3>Qué parte del cuerpo</h3>
-      <p class="fc-help">Normalmente querrás <b>cuerpo completo</b>. Los planes parciales existen porque mucha gente entrena sólo torso en el gimnasio y la pierna la lleva aparte (bici, carrera, fútbol), o al revés. Si eliges uno, el resto del cuerpo deja de contar en el reparto de volumen.</p>
-      <div class="field">${chipRow("scope", ALCANCES, false)}</div>
-      ${p.scope && p.scope !== "completo" ? `<p class="fc-help" style="margin:0;color:var(--warn)">⚠️ Un plan parcial deja ${p.scope === "torso" ? "pierna y glúteo" : "pecho, espalda, hombro y brazos"} sin trabajo de fuerza. Es una decisión tuya, no una recomendación de la app.</p>` : ""}
-    </div>
-
-    <div class="form-card">
-      <h3>Días y tiempo</h3>
-      <p class="fc-help">${p.scope === "pierna" ? "Con 2-3 días de pierna cubres la banda semanal de sobra; más días reparten el mismo volumen en sesiones más cortas." : p.scope === "torso" ? "Con 2 días se entrena el torso entero cada vez; a partir de 4 se parte en empuje y tirón." : "Con 2-3 días se trabaja a cuerpo completo; con 4, torso/pierna; con 6, empuje/tirón/pierna."} El tiempo por sesión recorta o empareja ejercicios en superseries para que el entreno quepa de verdad.</p>
       <div class="field">
-        <label>Días por semana</label>
-        <div class="days-row">
-          ${[2,3,4,5,6].map(d => `<button type="button" class="day-chip${p.days === d ? " sel" : ""}" onclick="pickDays(${d})">${d}</button>`).join("")}
-        </div>
-      </div>
-      <div class="field">
-        <label>Qué días sueles ir <span class="hint">para avisarte en la pantalla de inicio</span></label>
-        <div class="days-row">
-          ${DIAS_SEMANA.map((d, i) => `<button type="button" class="day-chip${(p.weekdays || []).includes(i) ? " sel" : ""}" onclick="toggleWeekday(${i})">${d}</button>`).join("")}
-        </div>
-      </div>
-      <div class="field">
-        <label>Minutos por sesión</label>
-        <div class="days-row">
-          ${[30,45,60,75,90].map(m => `<button type="button" class="day-chip${p.minutes === m ? " sel" : ""}" onclick="pickMinutes(${m})">${m}'</button>`).join("")}
-        </div>
-      </div>
-    </div>
-
-    <div class="form-card">
-      <h3>Material disponible</h3>
-      <p class="fc-help">Sólo se eligen ejercicios que puedas hacer de verdad con lo que tengas.</p>
-      <div class="field">${chipRow("equipment", MATERIAL, false)}</div>
-    </div>
-
-    <div class="form-card">
-      <h3>Prioridades y avisos</h3>
-      <p class="fc-help">Opcional. Cada zona marcada añade un ejercicio de aislamiento extra a las sesiones donde encaje.</p>
-      <div class="field">
-        <label>Zonas a priorizar <span class="hint">puedes marcar varias</span></label>
-        ${chipRow("focus", zonasEnFoco(p), true)}
-      </div>
-      <div class="field">
-        <label>Lesiones o limitaciones <span class="hint">no filtra ejercicios automáticamente: es un recordatorio para ti al revisar el plan</span></label>
-        <textarea id="f-limits" spellcheck="false" placeholder="Hombro derecho delicado, evitar press militar con barra…">${escapeHtml(p.limits || "")}</textarea>
+        <button class="btn-ghost" onclick="tourEmpezar()">↺ Ver otra vez el tour</button>
       </div>
     </div>
 
@@ -3767,20 +4301,24 @@ function renderPerfil() {
       <h3>Plan que se generará</h3>
       <div class="plan-preview" id="plan-preview">${planPreviewHtml()}</div>
       <div class="form-actions" style="margin-top:14px">
-        <button class="btn-primary" onclick="applyGeneratedRoutine()">${esNuevo ? "🎯 Generar mi rutina" : "♻️ Regenerar la rutina"}</button>
+        <button class="btn-primary" onclick="applyGeneratedRoutine()">♻️ Regenerar la rutina</button>
         <button class="btn-ghost" onclick="saveProfileOnly()">💾 Guardar sólo los datos</button>
       </div>
-      ${!esNuevo ? `<p class="fc-help" style="margin:14px 0 0 0">Regenerar <b>sustituye la rutina actual</b> y los registros en curso de la pestaña Entrenar. Tu historial guardado y tus estadísticas no se tocan.</p>` : ""}
+      <p class="fc-help" style="margin:14px 0 0 0">Regenerar <b>sustituye la rutina actual</b> y los registros en curso de la pestaña Entrenar. Tu historial guardado y tus estadísticas no se tocan.</p>
     </div>
 
     ${renderEvidencia()}
   `;
+}
 
-  ["f-name","f-age","f-sex","f-height","f-weight","f-limits"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener("input", readProfileInputs);
-    if (el && el.tagName === "SELECT") el.addEventListener("change", readProfileInputs);
-  });
+function renderPerfil() {
+  const body = document.getElementById("perfil-body");
+  if (!body) return;
+  if (!draftProfile) draftProfile = profile ? deepClone(profile) : defaultProfile();
+  const p = draftProfile;
+
+  if (!profileComplete(profile)) renderWizard(body, p);
+  else renderPerfilResumen(body, p);
 }
 
 function readProfileInputs() {
@@ -4010,6 +4548,8 @@ function applyGeneratedRoutine() {
   renderHome();
   showView("entreno");
   flash("Rutina generada ✅");
+  // Recien llegado: enseñarle la app en cuanto tiene algo que ver
+  if (!yaHabia && !tourVisto()) setTimeout(tourEmpezar, 700);
 }
 
 // =========================================================
@@ -4747,6 +5287,11 @@ try {
     .addEventListener("change", () => { if (temaGuardado() === "auto") aplicarTema("auto"); });
 } catch (e) {}
 
+const quitarSplash = () => {
+  const sp = document.getElementById("splash");
+  if (sp) setTimeout(() => sp.classList.add("go"), 420);
+};
+
 let startView = profileComplete(profile) ? "home" : "perfil";
 try {
   const saved = localStorage.getItem(VIEW_KEY);
@@ -4755,11 +5300,25 @@ try {
 if (!document.getElementById("view-" + startView)) startView = "home";
 renderHome();
 showView(startView);
+quitarSplash();
+
+// El tour sólo la primera vez, y cuando ya hay rutina que enseñar
+if (!tourVisto() && profileComplete(profile) && routine.sessions.length) {
+  setTimeout(tourEmpezar, 900);
+}
+
+// Cerrar con Escape el reproductor de demostraciones
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") cerrarMedia();
+});
+document.getElementById("media-modal")?.addEventListener("click", (e) => {
+  if (e.target.id === "media-modal") cerrarMedia();
+});
 
 // =========================================================
 // Service Worker (PWA) + aviso de actualización
 // =========================================================
-const APP_VERSION = "v16";
+const APP_VERSION = "v17";
 document.getElementById("app-version").textContent =
   `Calculadora RIR ${APP_VERSION} · actualiza sola al abrir con conexión`;
 
