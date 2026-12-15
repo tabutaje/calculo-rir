@@ -1,13 +1,13 @@
 {
-  "name": "Rutina Torso / Pierna — Calculadora RIR",
-  "short_name": "Rutina RIR",
-  "description": "Calculadora de peso por serie basada en RIR para rutina torso/pierna.",
+  "name": "Impulso — tu rutina de gimnasio",
+  "short_name": "Impulso",
+  "description": "Te monta la rutina, te enseña cómo se hace cada ejercicio y te dice con cuántos kilos seguir en cada serie.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f1115",
-  "theme_color": "#0f1115",
+  "background_color": "#faf6f0",
+  "theme_color": "#faf6f0",
   "lang": "es",
   "icons": [
     {

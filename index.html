@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Rutina Torso / Pierna — Calculadora RIR</title>
+<title>Impulso — tu rutina de gimnasio</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#faf6f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Rutina RIR">
+<meta name="apple-mobile-web-app-title" content="Impulso">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
@@ -1475,7 +1475,7 @@
      ========================================================= -->
 <div id="splash">
   <div class="splash-logo">
-    <svg viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Calculadora RIR">
+    <svg viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Impulso">
       <defs>
         <linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stop-color="#f97316"/><stop offset="1" stop-color="#fbbf24"/>
@@ -1491,8 +1491,8 @@
       </g>
     </svg>
   </div>
-  <div class="splash-name">Calculadora RIR</div>
-  <div class="splash-sub">Tu rutina, serie a serie</div>
+  <div class="splash-name">Impulso</div>
+  <div class="splash-sub">El empujón que faltaba</div>
   <div class="splash-bar"><i></i></div>
 </div>
 <script>
@@ -1624,7 +1624,7 @@
 
     <p><b>Superseries:</b> los ejercicios marcados con la misma letra aparecen con el distintivo azul <b>⇄ SS A</b> y una barra azul al lado. Significa que alternas entre ellos: una serie de cada uno con 15-20 s de transición, y el descanso completo al terminar la pareja. Cada ejercicio mantiene su propio registro de peso, reps y RIR por separado. Al pegar se marcan con el prefijo <code>&gt;A</code>; en el modo edición tienes un campo <b>Superserie</b> donde escribir la letra (o vaciarlo para desagrupar).</p>
 
-    <p><b>Referencia técnica:</b> cada ejercicio lleva un botón <b>🎥</b> que abre una búsqueda de su técnica en YouTube. Si prefieres fijar un vídeo concreto, pega su URL en el campo <b>Enlace vídeo</b> del modo edición y el botón irá directo a él (se pone en verde cuando tiene enlace propio). No se incrustan vídeos dentro de la app para no romper el funcionamiento sin conexión.</p>
+    <p><b>Cómo se hace cada ejercicio:</b> cada ejercicio lleva un botón <b>🎥</b> que abre su demostración dentro de la app: un vídeo real en la mayoría y una ficha con la posición inicial y final en el resto. Los 69 ejercicios del catálogo tienen la suya. Si prefieres otra, pega la URL en el campo <b>Enlace vídeo</b> del modo edición y el botón irá a la tuya (se pone en verde cuando tiene enlace propio). Los vídeos se descargan al tocarlos, así que para verlos hace falta conexión; el resto de la app funciona sin ella.</p>
     <p><b>Exportar / importar:</b> <b>⬇️ Exportar</b> descarga un JSON con tu rutina, tus registros en curso, tu perfil y todo el historial de entrenos (útil como copia de seguridad o para pasar entre móvil y ordenador). <b>⬆️ Importar</b> lo restaura. <b>🔄 Rutina PDF</b> vuelve a la rutina original del documento.</p>
     <p><b>Guardar el entreno:</b> al terminar pulsa <b>✅ Guardar entreno</b>. Se archiva una copia con la fecha, las series, el volumen y tu mejor e1RM de cada ejercicio, y a partir de ahí alimenta el <b>Historial</b> y el <b>Progreso</b>. Lo que queda escrito en esta pestaña es tu hoja de trabajo: sigue ahí para que el cálculo de la próxima sesión funcione, y lo sobrescribes la próxima vez que hagas este entreno.</p>
     <p><b>Tu perfil:</b> en <b>⚙️ Perfil</b> respondes un cuestionario corto (edad, experiencia, objetivo, días, minutos por sesión y material) y la app te genera una rutina completa adaptada: elige el reparto (full body, torso/pierna o empuje/tirón/pierna según los días), cuadra el <b>volumen semanal por músculo</b> dentro de la banda recomendada para tu nivel, fija reps y RIR según tu objetivo, y sólo usa ejercicios que puedas hacer con tu material. Si el entreno no cabe en tus minutos, acorta descansos (con suelo de 60 s), empareja aislados en superseries y recorta por el final — y te dice a qué músculos no llega.</p>
@@ -2074,7 +2074,7 @@ function exportRoutine() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `rutina-rir-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `impulso-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
   flash("Exportado ⬇️");
@@ -5318,9 +5318,9 @@ document.getElementById("media-modal")?.addEventListener("click", (e) => {
 // =========================================================
 // Service Worker (PWA) + aviso de actualización
 // =========================================================
-const APP_VERSION = "v17";
+const APP_VERSION = "v18";
 document.getElementById("app-version").textContent =
-  `Calculadora RIR ${APP_VERSION} · actualiza sola al abrir con conexión`;
+  `Impulso ${APP_VERSION} · actualiza sola al abrir con conexión`;
 
 function showUpdateBanner() {
   document.getElementById("update-banner").classList.add("show");

@@ -1,4 +1,4 @@
-// Service Worker — Rutina RIR PWA
+// Service Worker — Impulso PWA
 //
 // Estrategia mixta:
 //   · HTML (navegación) → network-first: con conexión siempre sirve la última
@@ -6,7 +6,7 @@
 //   · Resto de assets (iconos, manifest) → cache-first: son estáticos.
 //
 // Sube CACHE_VERSION al cambiar los assets estáticos para forzar limpieza.
-const CACHE_VERSION = "rutina-rir-v17";
+const CACHE_VERSION = "impulso-v18";
 const CORE_ASSETS = [
   "./",
   "./index.html",
