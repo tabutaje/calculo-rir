@@ -47,8 +47,10 @@
     --accent-line: #b9d0ff;
     --accent-2: #059669;
     --accent-2-soft: #dcf5ea;
+    --accent-2-ink: #065f46;
     --warn: #b45309;
     --warn-soft: #fdf0dc;
+    --warn-ink: #92400e;
     --danger: #dc2626;
     --danger-ink: #b91c1c;
     --danger-soft: #fdeaea;
@@ -91,8 +93,10 @@
     --accent-soft: #1b2740;
     --accent-line: #2f5fa8;
     --accent-2: #34d399;
+    --accent-2-ink: #34d399;
     --accent-2-soft: #10332a;
     --warn: #fbbf24;
+    --warn-ink: #fbbf24;
     --warn-soft: #3a2d12;
     --danger: #f87171;
     --danger-ink: #ff9c87;
@@ -599,6 +603,129 @@
   }
 
   /* Diálogo de pegar rutina */
+  /* ---------- Pruebas de salud ---------- */
+  .pruebas-list { display: grid; gap: 10px; margin-bottom: 14px; }
+  .prueba-card {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 15px;
+    color: var(--text);
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .prueba-card:hover { border-color: var(--accent); }
+  .prueba-card:active { transform: scale(.995); }
+  .pr-ico { font-size: 26px; line-height: 1; }
+  .pr-nom { font-size: 15px; font-weight: 700; }
+  .pr-mide { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-top: 3px; }
+  .pr-valor { font-size: 22px; font-weight: 800; margin-top: 8px; letter-spacing: -.4px; }
+  .pr-uni { font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .pr-fecha { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+  .pr-chip {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pr-chip.alto   { background: var(--accent-2-soft); color: var(--accent-2-ink); }
+  .pr-chip.normal { background: var(--accent-soft);   color: var(--accent-ink); }
+  .pr-chip.bajo   { background: var(--warn-soft);     color: var(--warn-ink); }
+  .pr-chip.info   { background: var(--panel-3);       color: var(--muted); }
+  .pr-chip.sin    { background: var(--panel-2);       color: var(--muted); font-weight: 600; }
+
+  .pr-hist { margin-bottom: 14px; }
+  .pr-hist:last-child { margin-bottom: 0; }
+  .pr-hist-nom { font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+  .pr-hist-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .pr-hist-row b { color: var(--text); font-size: 14px; }
+  .pr-del {
+    background: none; border: none; color: var(--muted);
+    font-size: 13px; cursor: pointer; padding: 2px 4px; line-height: 1;
+  }
+  .pr-del:hover { color: var(--danger); }
+
+  .fuentes-list { margin: 0; padding-left: 18px; font-size: 12px; color: var(--muted); line-height: 1.65; }
+  .fuentes-list li { margin-bottom: 9px; }
+  .fuentes-list b { color: var(--text); }
+
+  /* detalle de una prueba */
+  .prueba-modal { max-width: 560px; }
+  .pr-mide-g { font-size: 13.5px; color: var(--muted); line-height: 1.6; margin: 0 0 14px 0; }
+  .pr-bloque { margin-bottom: 14px; font-size: 13px; line-height: 1.6; }
+  .pr-bloque > b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--text); opacity: .72; margin-bottom: 5px; }
+  .pr-bloque p { margin: 0; }
+  .pr-bloque ol { margin: 0; padding-left: 20px; }
+  .pr-bloque ol li { margin-bottom: 6px; }
+  .pr-aviso {
+    background: var(--warn-soft);
+    color: var(--warn-ink);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    margin-bottom: 16px;
+  }
+
+  .crono {
+    text-align: center;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .crono.fin { border-color: var(--accent-2); background: var(--accent-2-soft); }
+  .crono-num {
+    font-size: 46px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .crono.fin .crono-num { color: var(--accent-2); }
+
+  .pr-lectura {
+    border-radius: 12px;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+  }
+  .pr-lectura.alto   { border-color: var(--accent-2); background: var(--accent-2-soft); }
+  .pr-lectura.normal { border-color: var(--accent-line); background: var(--accent-soft); }
+  .pr-lectura.bajo   { border-color: var(--warn); background: var(--warn-soft); }
+  .pl-top { margin-bottom: 8px; }
+  .pl-txt { font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--text); }
+  .pl-ref { font-size: 12px; color: var(--text); opacity: .78; line-height: 1.6; margin-top: 6px; }
+  .pl-aviso {
+    font-size: 12.5px;
+    line-height: 1.55;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    color: var(--danger-ink);
+    font-weight: 600;
+  }
+
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -999,7 +1126,7 @@
     margin-bottom: 7px;
   }
   .field .hint { font-weight: 400; color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
-  .field input[type=number], .field input[type=text], .field select, .field textarea {
+  .field input[type=number], .field input[type=text], .field input[type=date], .field select, .field textarea {
     width: 100%;
     background: var(--panel-2);
     color: var(--text);
@@ -1562,6 +1689,11 @@
       <div class="nc-title">Progreso</div>
       <div class="nc-desc">Volumen, fuerza estimada y récords</div>
     </button>
+    <button class="nav-card" onclick="showView('salud')">
+      <div class="nc-ico">🩺</div>
+      <div class="nc-title">Pruebas de salud</div>
+      <div class="nc-desc">Cinco pruebas caseras para ver cómo estás</div>
+    </button>
     <button class="nav-card" onclick="showView('perfil')">
       <div class="nc-ico">⚙️</div>
       <div class="nc-title">Mi perfil</div>
@@ -1689,6 +1821,19 @@
 <!-- =========================================================
      VISTA: PROGRESO / ESTADÍSTICAS
      ========================================================= -->
+<section class="view" id="view-salud">
+
+<div class="app-bar">
+  <button class="ab-back" onclick="showView('home')" title="Volver al inicio">←</button>
+  <div style="flex:1">
+    <h1 class="ab-title">Pruebas de salud</h1>
+    <div class="ab-sub">Cómo estás comparado con tu edad y tu sexo</div>
+  </div>
+</div>
+
+<div id="salud-body"></div>
+</section>
+
 <section class="view" id="view-stats">
 
 <div class="app-bar">
@@ -1717,6 +1862,17 @@
 
 <div id="perfil-body"></div>
 </section>
+
+<div class="modal-backdrop" id="prueba-modal">
+  <div class="modal prueba-modal">
+    <h3 id="prueba-title">Prueba</h3>
+    <div id="prueba-body"></div>
+    <div class="modal-actions">
+      <button onclick="cerrarPrueba()">Cancelar</button>
+      <button class="btn-primary" onclick="guardarPrueba()">Guardar resultado</button>
+    </div>
+  </div>
+</div>
 
 <div class="modal-backdrop" id="reset-modal">
   <div class="modal">
@@ -2112,7 +2268,7 @@ function resetRoutine() {
 }
 
 function exportRoutine() {
-  const data = { routine, state, profile, workouts, version: APP_VERSION, exportedAt: new Date().toISOString() };
+  const data = { routine, state, profile, workouts, pruebas, version: APP_VERSION, exportedAt: new Date().toISOString() };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -2144,10 +2300,12 @@ function importRoutine() {
         saveData(true);
 
         const traeHistorial = Array.isArray(data.workouts) && data.workouts.length;
-        if (traeHistorial || data.profile) {
+        const traePruebas = Array.isArray(data.pruebas) && data.pruebas.length;
+        if (traeHistorial || data.profile || traePruebas) {
           const partes = [];
           if (data.profile) partes.push("tu perfil");
           if (traeHistorial) partes.push(`${data.workouts.length} entrenos del historial`);
+          if (traePruebas) partes.push(`${data.pruebas.length} resultados de pruebas de salud`);
           if (confirm(`El archivo también trae ${partes.join(" y ")}.\n\n¿Restaurarlos? Sustituirán a los que tengas ahora en este dispositivo.`)) {
             if (data.profile) { profile = data.profile; draftProfile = null; saveProfile(); }
             if (traeHistorial) {
@@ -2155,11 +2313,12 @@ function importRoutine() {
               workouts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
               saveWorkouts();
             }
+            if (traePruebas) { pruebas = data.pruebas; guardaSalud(); }
           }
         }
 
         buildAll();
-        renderHome(); renderHistorial(); renderStats(); renderPerfil();
+        renderHome(); renderHistorial(); renderStats(); renderPerfil(); renderSalud();
         flash("Importado ✅");
       } catch (e) { alert("Error importando: " + e.message); }
     };
@@ -3276,6 +3435,11 @@ const EVIDENCIA = [
 
 const DECISIONES = [
   {
+    k: "Cómo se reparten las bandas de las pruebas de salud",
+    v: "Las cinco pruebas usan datos normativos publicados por edad y sexo, pero el reparto en tres bandas (Bien / Normal / A mejorar) lo decide la app. En la silla por debajo de 60 años y en las dos de equilibrio, la banda sale de la media y la desviación típica del estudio. En la silla a partir de 60 se usan los percentiles 25 y 75 publicados, que sí vienen en tabla.",
+    d: "Las medias y desviaciones son del trabajo original en cada caso; los cortes no. Tres avisos concretos. Uno: los tramos del test de sentarse y levantarse del suelo son los del estudio de mortalidad de Brito 2014, no percentiles por edad, porque el trabajo de referencia de Araújo 2019 publica sus percentiles en una figura de colores sin tabla numérica, y no me invento las cifras que no puedo leer. Dos: la banda de 20 a 59 años de la prueba de la silla es una sola en el estudio de McKay, así que a los 25 y a los 55 te compara con la misma media. Tres: en equilibrio con ojos cerrados la desviación típica es casi tan grande como la media, así que la lectura orienta poco en una medición suelta; vale mucho más comparar tu propio resultado con el tuyo de hace unos meses.",
+  },
+  {
     k: "Cómo se descuenta la fatiga entre series",
     v: "El peso que se receta tiene que aguantar hasta la última serie, no sólo la primera. Se mide la caída de tu e1RM a lo largo de la sesión y se receta con la capacidad de la última serie de trabajo. Si faltan series por apuntar, se descuenta un 3% de e1RM por serie, con un tope del 6%.",
     d: "Que el rendimiento cae serie a serie está medido de sobra (Sánchez-Medina y González-Badillo 2011 lo cuantifican con la pérdida de velocidad), y una caída típica del 10-20% de repeticiones por serie equivale más o menos a ese 3% de e1RM en la fórmula de Epley. Pero el 3%, el tope del 6% y el umbral del 90% para separar las series de aproximación son cifras elegidas por el autor: no hay un estudio que fije esos números. Siempre que hay datos tuyos suficientes se usa tu caída real medida, no la de por defecto.",
@@ -3341,6 +3505,428 @@ const OBJETIVOS = {
 };
 
 const MAX_OBJETIVOS = 2;
+
+// ===================================================================
+// PRUEBAS DE SALUD
+//
+// Sólo pruebas con datos normativos publicados por edad y sexo. Las
+// cifras de abajo están copiadas de los trabajos originales, no de
+// webs de terceros: varias que circulan por internet se contradicen
+// entre sí. Las fuentes van listadas en la propia pantalla.
+//
+// No son un diagnóstico: orientan y, sobre todo, sirven para
+// compararte contigo mismo cada pocos meses.
+// ===================================================================
+const SALUD_KEY = "rutina-torso-pierna-salud-v1";
+let pruebas = [];
+
+// --- Levantarse de la silla, 30 s ---
+// Menores de 60: McKay et al. 2017 (Neurology 88:1512-19), media (DE).
+const SILLA_ADULTO = { h: [24.2, 6.3], m: [22.6, 6.2] };
+// 60+: Rikli & Jones 1999, rango entre percentil 25 y 75.
+const SILLA_MAYOR = {
+  60: { h: [14, 19], m: [12, 17] },
+  65: { h: [12, 18], m: [11, 16] },
+  70: { h: [12, 17], m: [10, 15] },
+  75: { h: [11, 17], m: [10, 15] },
+  80: { h: [10, 15], m: [9, 14] },
+  85: { h: [8, 14],  m: [8, 13] },
+  90: { h: [7, 12],  m: [4, 11] },
+};
+// Rikli & Jones 2013: mínimo asociado a mantener la independencia.
+const SILLA_INDEP = {
+  60: { h: 17, m: 15 }, 65: { h: 16, m: 15 }, 70: { h: 15, m: 14 },
+  75: { h: 14, m: 13 }, 80: { h: 13, m: 12 }, 85: { h: 11, m: 11 },
+  90: { h: 9,  m: 9 },
+};
+
+// --- Equilibrio a una pierna ---
+// Springer et al. 2007 (J Geriatr Phys Ther 30:8-15), n=549, mejor de
+// 3 intentos, media (DE). a = ojos abiertos, c = ojos cerrados.
+const EQUILIBRIO = {
+  18: { a: { h: [44.4, 4.1],  m: [45.1, 0.1] },  c: { h: [16.9, 13.9], m: [13.1, 12.3] } },
+  40: { a: { h: [41.6, 10.2], m: [42.1, 9.5] },  c: { h: [12.0, 13.5], m: [13.5, 12.4] } },
+  50: { a: { h: [41.5, 10.5], m: [40.9, 10.0] }, c: { h: [8.6, 8.8],   m: [7.9, 8.0] } },
+  60: { a: { h: [33.8, 16.0], m: [30.4, 16.4] }, c: { h: [5.1, 6.8],   m: [3.6, 2.3] } },
+  70: { a: { h: [25.9, 18.1], m: [16.7, 15.0] }, c: { h: [2.6, 1.7],   m: [3.7, 6.2] } },
+  80: { a: { h: [8.7, 12.6],  m: [10.6, 13.2] }, c: { h: [1.8, 0.9],   m: [2.1, 1.1] } },
+};
+const EQUILIBRIO_TOPE = 45;   // el estudio corta ahí
+
+function dec(n) { return String(n).replace(".", ","); }
+function tramo(tabla, edad) {
+  const ks = Object.keys(tabla).map(Number).sort((a, b) => a - b);
+  let k = ks[0];
+  ks.forEach(x => { if (edad >= x) k = x; });
+  return tabla[k];
+}
+function sexoClave() {
+  // Devuelve null a proposito si no esta puesto: las tablas normativas
+  // son distintas por sexo y suponerlo falsearia el resultado.
+  if (!profile || (profile.sex !== "m" && profile.sex !== "h")) return null;
+  return profile.sex;
+}
+function edadUsuario() { return (profile && profile.age) || null; }
+
+// ---- valoración de cada prueba ----
+// Devuelve { banda: 'alto'|'normal'|'bajo'|'info', txt, ref, aviso }
+function valoraSilla(v, edad, sx) {
+  if (edad && edad >= 60) {
+    const r = tramo(SILLA_MAYOR, edad)[sx];
+    const indep = tramo(SILLA_INDEP, edad)[sx];
+    const aviso = v < indep
+      ? `Por debajo de ${indep}, que es el mínimo que Rikli y Jones asocian a mantenerse independiente a tu edad.`
+      : null;
+    if (v > r[1]) return { banda: "alto", txt: `Por encima del 75% de la gente de tu edad y sexo.`, ref: `Lo normal a tu edad son ${r[0]}-${r[1]} repeticiones.`, aviso };
+    if (v < r[0]) return { banda: "bajo", txt: `Por debajo del 75% de la gente de tu edad y sexo.`, ref: `Lo normal a tu edad son ${r[0]}-${r[1]} repeticiones.`, aviso };
+    return { banda: "normal", txt: `Dentro de lo normal para tu edad y sexo.`, ref: `Lo normal a tu edad son ${r[0]}-${r[1]} repeticiones.`, aviso };
+  }
+  const [media, de] = SILLA_ADULTO[sx];
+  const r = `La media en adultos de 20 a 59 años es ${dec(media)} repeticiones (±${dec(de)}).`;
+  if (v >= media + de) return { banda: "alto", txt: "Claramente por encima de la media.", ref: r };
+  if (v < media - de)  return { banda: "bajo", txt: "Por debajo de la media.", ref: r };
+  return { banda: "normal", txt: "En la media.", ref: r };
+}
+
+function valoraEquilibrio(v, edad, sx, ojos) {
+  const t = tramo(EQUILIBRIO, edad || 30)[ojos];
+  const [media, de] = t[sx];
+  const aviso = (ojos === "a" && v < 5)
+    ? "Aguantar menos de 5 segundos con los ojos abiertos se asocia a más riesgo de caída con lesión. Coméntalo con tu médico."
+    : null;
+  const refTxt = `La media a tu edad y sexo es ${dec(media)} s (±${dec(de)}).`;
+  if (v >= media) return { banda: "alto", txt: "En la media de tu edad y sexo, o por encima.", ref: refTxt, aviso };
+  if (v >= media - de) return { banda: "normal", txt: "Algo por debajo de la media, dentro de lo esperable.", ref: refTxt, aviso };
+  return { banda: "bajo", txt: "Bastante por debajo de la media de tu edad y sexo.", ref: refTxt, aviso };
+}
+
+// Sitting-rising test. Los tramos son los del estudio de mortalidad
+// (Brito et al. 2014), no percentiles por edad: los percentiles del
+// trabajo de referencia están en una figura de colores, sin tabla.
+function valoraSRT(v) {
+  const ref = "Araújo (2019) recomienda estar en la mitad alta para tu edad y sexo. Un 10 es lo más común en hombres de 16 a 25 y en mujeres de 16 a 40; pasados los 55, menos del 8% llega a 10.";
+  if (v >= 8)   return { banda: "alto",   txt: "Grupo de mejor pronóstico del estudio de mortalidad.", ref };
+  if (v >= 6)   return { banda: "normal", txt: "Zona intermedia.", ref };
+  if (v >= 3.5) return { banda: "bajo",   txt: "Zona baja: merece la pena trabajar fuerza de pierna, movilidad y equilibrio.", ref };
+  return { banda: "bajo", txt: "El grupo más bajo del estudio, el de peor pronóstico. Vale la pena comentarlo con un profesional.", ref,
+           aviso: "Si te cuesta levantarte del suelo, trabájalo con ayuda y con algo firme al lado." };
+}
+
+// Cintura dividida entre altura. NICE NG246 (2025).
+function valoraCintura(v) {
+  const ref = "NICE: por debajo de 0,5 sano; 0,5-0,59 riesgo aumentado; 0,6 o más riesgo alto.";
+  if (v < 0.4)  return { banda: "info",   txt: "Por debajo del rango que contempla la guía. Si no es tu complexión habitual, coméntalo.", ref };
+  if (v < 0.5)  return { banda: "alto",   txt: "Dentro de lo sano: tu cintura mide menos de la mitad de tu altura.", ref };
+  if (v < 0.6)  return { banda: "normal", txt: "Grasa abdominal aumentada: riesgo algo mayor para la salud.", ref,
+                          aviso: "La guía recomienda bajar de 0,5, es decir, que la cintura mida menos de la mitad de la altura." };
+  return { banda: "bajo", txt: "Grasa abdominal alta: riesgo bastante mayor.", ref,
+           aviso: "Merece la pena consultarlo con tu médico de cabecera." };
+}
+
+const PRUEBAS = {
+  silla: {
+    nombre: "Levantarte de la silla", icono: "🪑", unidad: "repeticiones", paso: 1, min: 0, max: 60,
+    mide: "Fuerza de piernas, que es lo primero que se pierde con los años.",
+    material: "Una silla con respaldo y sin reposabrazos, apoyada contra la pared.",
+    cronometro: 30,
+    pasos: [
+      "Pon la silla contra la pared para que no se mueva.",
+      "Siéntate en el medio, con la espalda recta y los pies separados al ancho de los hombros.",
+      "Cruza los brazos sobre el pecho, cada mano en el hombro contrario.",
+      "Al empezar la cuenta, levántate del todo y vuelve a sentarte completamente, tantas veces como puedas en 30 segundos.",
+      "Cuenta sólo las veces que te levantas del todo. Si al acabar los 30 s vas más de media subida, esa cuenta.",
+    ],
+    seguridad: "Si necesitas las manos para levantarte, la prueba no es válida: apúntate un 0 y vuelve a intentarlo cuando tengas más fuerza.",
+    valora: (v, e, s) => valoraSilla(v, e, s),
+  },
+  equilibrio_a: {
+    nombre: "Equilibrio con ojos abiertos", icono: "🦩", unidad: "segundos", paso: 0.5, min: 0, max: EQUILIBRIO_TOPE,
+    mide: "Equilibrio, que predice el riesgo de caída mejor que casi nada.",
+    material: "Nada. Ponte al lado de una pared o una encimera por si acaso.",
+    cronometro: 0,
+    pasos: [
+      "De pie, descalzo, con las manos en la cadera.",
+      "Levanta un pie sin apoyarlo en la otra pierna.",
+      "El tiempo para cuando el pie toca el suelo o la otra pierna, o cuando sueltas una mano de la cadera.",
+      "Haz tres intentos y apunta el mejor.",
+      `Si llegas a ${EQUILIBRIO_TOPE} segundos, para ahí: es donde corta el estudio.`,
+    ],
+    seguridad: "Hazlo con algo firme al lado para agarrarte. Si te mareas, para.",
+    valora: (v, e, s) => valoraEquilibrio(v, e, s, "a"),
+  },
+  equilibrio_c: {
+    nombre: "Equilibrio con ojos cerrados", icono: "🙈", unidad: "segundos", paso: 0.5, min: 0, max: EQUILIBRIO_TOPE,
+    mide: "Lo mismo, pero sin la vista: aquí manda el oído interno y lo que notan los pies.",
+    material: "Nada. Esta vez sí o sí con algo al lado para agarrarte.",
+    cronometro: 0,
+    pasos: [
+      "Igual que la anterior: manos en la cadera, un pie levantado.",
+      "Cierra los ojos antes de levantar el pie.",
+      "El tiempo para cuando el pie toca el suelo, sueltas una mano o abres los ojos.",
+      "Tres intentos, apunta el mejor.",
+      "Es normal que aquí salgan muchos menos segundos. Caen mucho más rápido con la edad.",
+    ],
+    seguridad: "Esta no la hagas solo si tienes poco equilibrio. Que haya alguien cerca o ponte en una esquina.",
+    valora: (v, e, s) => valoraEquilibrio(v, e, s, "c"),
+  },
+  srt: {
+    nombre: "Sentarte y levantarte del suelo", icono: "🧘", unidad: "puntos sobre 10", paso: 0.5, min: 0, max: 10,
+    mide: "Fuerza, flexibilidad, equilibrio y peso corporal a la vez. Es la que más se ha ligado a la mortalidad.",
+    material: "Un sitio llano, que no resbale, de unos 2x2 metros. Descalzo y con ropa cómoda.",
+    cronometro: 0,
+    pasos: [
+      "Sin prisa, siéntate en el suelo y luego levántate, usando el menor apoyo que creas necesario.",
+      "Puntúas dos cosas por separado, cada una sobre 5: bajar y subir.",
+      "Empiezas con 5 en cada una y restas 1 punto por cada apoyo: cada mano, antebrazo, rodilla o lateral de la pierna. Una mano en la rodilla también cuenta como apoyo.",
+      "Resta 0,5 más si pierdes el equilibrio durante el movimiento.",
+      "Puedes cruzar las piernas si no te apoyas en los laterales de los pies.",
+      "Tu nota es la suma de las dos: de 0 a 10.",
+    ],
+    seguridad: "Si tienes la rodilla o la cadera delicadas, o dudas, no la hagas.",
+    valora: (v) => valoraSRT(v),
+  },
+  cintura: {
+    nombre: "Cintura entre altura", icono: "📏", unidad: "proporción", paso: 0.01, min: 0.2, max: 1.5,
+    mide: "La grasa de la barriga, que es la que más se relaciona con el riesgo cardiovascular.",
+    material: "Una cinta métrica.",
+    cronometro: 0,
+    compuesta: true,
+    pasos: [
+      "Mide de pie, al acabar de soltar el aire, sin apretar la cinta.",
+      "La cinta va a media altura entre la última costilla y el hueso de la cadera.",
+      "Apunta la cintura y tu altura en centímetros; la app hace la división.",
+      "La idea es sencilla: que la cintura mida menos de la mitad de tu altura.",
+    ],
+    seguridad: "La guía dice que esta medida orienta bien salvo si tu IMC pasa de 35.",
+    valora: (v) => valoraCintura(v),
+  },
+};
+
+const BANDA_TXT = { alto: "Bien", normal: "Normal", bajo: "A mejorar", info: "Fuera de rango" };
+
+function cargaSalud() {
+  try { pruebas = JSON.parse(localStorage.getItem(SALUD_KEY) || "[]"); }
+  catch (e) { pruebas = []; }
+  if (!Array.isArray(pruebas)) pruebas = [];
+}
+function guardaSalud() {
+  try { localStorage.setItem(SALUD_KEY, JSON.stringify(pruebas)); } catch (e) {}
+}
+function ultimaPrueba(t) {
+  const l = pruebas.filter(p => p.t === t).sort((a, b) => a.f < b.f ? 1 : -1);
+  return l[0] || null;
+}
+function historialPrueba(t) {
+  return pruebas.filter(p => p.t === t).sort((a, b) => a.f < b.f ? 1 : -1);
+}
+
+// ---- pantalla de pruebas ----
+let pruebaAbierta = null, cronoId = null, cronoSeg = 0, cronoCorriendo = false;
+
+function renderSalud() {
+  const body = document.getElementById("salud-body");
+  if (!body) return;
+  const edad = edadUsuario(), sx = sexoClave();
+
+  if (!edad || !sx) {
+    const falta = !edad && !sx ? "tu edad y tu sexo" : !edad ? "tu edad" : "tu sexo";
+    body.innerHTML = `<div class="form-card">
+      <h3>Antes, ${falta}</h3>
+      <p class="fc-help">Estas pruebas no tienen un aprobado general: cada resultado se compara con el de gente de tu misma edad y tu mismo sexo, porque las tablas publicadas son distintas para hombres y mujeres. Sin esos dos datos te daría una lectura falsa, así que prefiero no dártela.</p>
+      <p class="fc-help">En el perfil puedes rellenar ${falta} y volver aquí.</p>
+      <div class="form-actions"><button class="btn-primary" onclick="showView('perfil')">Ir a mi perfil</button></div>
+    </div>`;
+    return;
+  }
+
+  const tarjeta = (id) => {
+    const p = PRUEBAS[id];
+    const u = ultimaPrueba(id);
+    let chip = `<span class="pr-chip sin">Sin hacer</span>`;
+    let valor = "";
+    if (u) {
+      const val = p.valora(u.v, edad, sx);
+      chip = `<span class="pr-chip ${val.banda}">${BANDA_TXT[val.banda]}</span>`;
+      valor = `<div class="pr-valor">${fmtValor(id, u.v)} <span class="pr-uni">${p.unidad}</span></div>
+               <div class="pr-fecha">${fechaCorta(u.f)}</div>`;
+    }
+    return `<button type="button" class="prueba-card" onclick="abrirPrueba('${id}')">
+      <div class="pr-ico">${p.icono}</div>
+      <div class="pr-mid">
+        <div class="pr-nom">${p.nombre}</div>
+        <div class="pr-mide">${p.mide}</div>
+        ${valor}
+      </div>
+      ${chip}
+    </button>`;
+  };
+
+  body.innerHTML = `
+    <div class="form-card">
+      <h3>Cómo va esto</h3>
+      <p class="fc-help">Cinco pruebas sencillas que puedes hacerte en casa cada 3 o 6 meses. Te comparan con gente de tu edad y tu sexo usando datos publicados, y sobre todo te dejan verte a ti mismo con el tiempo.</p>
+      <p class="fc-help"><b>No son un diagnóstico.</b> Si algo sale bajo, o si notas dolor o mareo, habla con tu médico.</p>
+    </div>
+
+    <div class="pruebas-list">${Object.keys(PRUEBAS).map(tarjeta).join("")}</div>
+
+    ${pruebas.length ? `<div class="form-card">
+      <h3>Lo que llevas apuntado</h3>
+      ${Object.keys(PRUEBAS).map(id => {
+        const h = historialPrueba(id);
+        if (!h.length) return "";
+        return `<div class="pr-hist">
+          <div class="pr-hist-nom">${PRUEBAS[id].icono} ${PRUEBAS[id].nombre}</div>
+          ${h.slice(0, 6).map(x => `<div class="pr-hist-row">
+             <span>${fechaCorta(x.f)}</span><b>${fmtValor(id, x.v)}</b>
+             <button class="pr-del" onclick="borrarPrueba('${x.id}')" title="Borrar">✕</button>
+           </div>`).join("")}
+        </div>`;
+      }).join("")}
+    </div>` : ""}
+
+    <div class="form-card">
+      <h3>De dónde salen las cifras</h3>
+      <p class="fc-help">Cada prueba se compara con datos normativos publicados. No hay ninguna cifra inventada; donde no existe tabla por edad, se dice.</p>
+      <ul class="fuentes-list">
+        <li><b>Silla, 30 s.</b> McKay MJ et al. <i>Reference values for developing responsive functional outcome measures across the lifespan.</i> Neurology 2017;88:1512-19 (20-59 años). Rikli RE, Jones CJ. <i>Functional fitness normative scores for community-residing older adults, ages 60-94.</i> J Aging Phys Act 1999;7:162-81 (60+). Rikli RE, Jones CJ. <i>Criterion-referenced clinically relevant fitness standards.</i> Gerontologist 2013;53:255-67 (mínimo de independencia).</li>
+        <li><b>Equilibrio a una pierna.</b> Springer BA et al. <i>Normative values for the unipedal stance test with eyes open and closed.</i> J Geriatr Phys Ther 2007;30:8-15. 549 adultos de 18 a 99 años, mejor de tres intentos.</li>
+        <li><b>Sentarse y levantarse del suelo.</b> Araújo CGS et al. <i>Sitting-rising test: sex- and age-reference scores derived from 6141 adults.</i> Eur J Prev Cardiol 2019 (protocolo y puntuación). Brito LBB et al. <i>Ability to sit and rise from the floor as a predictor of all-cause mortality.</i> Eur J Prev Cardiol 2014;21:892-98 (tramos de riesgo).</li>
+        <li><b>Cintura entre altura.</b> NICE NG246, <i>Overweight and obesity management</i> (2025): por debajo de 0,5 sano, 0,5-0,59 aumentado, 0,6 o más alto.</li>
+      </ul>
+      <p class="fc-help" style="margin-top:12px"><b>Dos avisos honestos.</b> Primero: los tramos del test del suelo son los del estudio de mortalidad, no percentiles por edad, porque el trabajo de referencia publica los percentiles en una figura de colores sin tabla numérica. Segundo: la banda de 20 a 59 años de la prueba de la silla es una sola, así que a los 25 y a los 55 te compara con la misma media.</p>
+    </div>
+  `;
+}
+
+function fmtValor(id, v) {
+  if (id === "cintura") return v.toFixed(2).replace(".", ",");
+  return Number.isInteger(v) ? String(v) : v.toFixed(1).replace(".", ",");
+}
+function fechaCorta(f) {
+  const d = new Date(f + "T00:00:00");
+  if (isNaN(d)) return f;
+  return d.toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function abrirPrueba(id) {
+  pruebaAbierta = id;
+  const p = PRUEBAS[id];
+  const edad = edadUsuario(), sx = sexoClave();
+  const u = ultimaPrueba(id);
+  const cont = document.getElementById("prueba-body");
+  document.getElementById("prueba-title").textContent = `${p.icono} ${p.nombre}`;
+
+  cont.innerHTML = `
+    <p class="pr-mide-g">${p.mide}</p>
+    <div class="pr-bloque"><b>Qué necesitas</b><p>${p.material}</p></div>
+    <div class="pr-bloque"><b>Cómo se hace</b><ol>${p.pasos.map(x => `<li>${x}</li>`).join("")}</ol></div>
+    <div class="pr-aviso">⚠️ ${p.seguridad}</div>
+    ${p.cronometro ? `
+      <div class="crono" id="crono-caja">
+        <div class="crono-num" id="crono-num">${p.cronometro}</div>
+        <button type="button" class="btn-primary" id="crono-btn" onclick="cronoToggle(${p.cronometro})">▶ Empezar los ${p.cronometro} s</button>
+      </div>` : ""}
+    ${p.compuesta ? `
+      <div class="field-row">
+        <div class="field"><label>Cintura <span class="hint">cm</span></label>
+          <input type="number" id="pr-cintura" inputmode="decimal" step="0.5" placeholder="85" oninput="calcCintura()"></div>
+        <div class="field"><label>Altura <span class="hint">cm</span></label>
+          <input type="number" id="pr-altura" inputmode="numeric" value="${(profile && profile.height) || ""}" placeholder="175" oninput="calcCintura()"></div>
+      </div>
+      <div class="field"><label>Resultado</label>
+        <input type="number" id="pr-valor" step="0.01" readonly placeholder="se calcula solo"></div>`
+    : `
+      <div class="field">
+        <label>Tu resultado <span class="hint">${p.unidad}</span></label>
+        <input type="number" id="pr-valor" inputmode="decimal" step="${p.paso}" min="${p.min}" max="${p.max}"
+               placeholder="${u ? fmtValor(id, u.v).replace(",", ".") : ""}">
+      </div>`}
+    <div class="field">
+      <label>Fecha</label>
+      <input type="date" id="pr-fecha" value="${fmtDate(new Date())}">
+    </div>
+    <div id="pr-lectura"></div>
+  `;
+  document.getElementById("pr-valor").addEventListener("input", previewPrueba);
+  previewPrueba();
+  document.getElementById("prueba-modal").classList.add("show");
+}
+
+function calcCintura() {
+  const c = num(document.getElementById("pr-cintura")?.value);
+  const a = num(document.getElementById("pr-altura")?.value);
+  const out = document.getElementById("pr-valor");
+  if (c && a && a > 0) out.value = (c / a).toFixed(2);
+  else out.value = "";
+  previewPrueba();
+}
+
+function previewPrueba() {
+  const p = PRUEBAS[pruebaAbierta];
+  const v = num(document.getElementById("pr-valor")?.value);
+  const caja = document.getElementById("pr-lectura");
+  if (!caja) return;
+  if (v === null) { caja.innerHTML = ""; return; }
+  const val = p.valora(v, edadUsuario(), sexoClave());
+  caja.innerHTML = `<div class="pr-lectura ${val.banda}">
+      <div class="pl-top"><span class="pr-chip ${val.banda}">${BANDA_TXT[val.banda]}</span></div>
+      <div class="pl-txt">${val.txt}</div>
+      <div class="pl-ref">${val.ref}</div>
+      ${val.aviso ? `<div class="pl-aviso">⚠️ ${val.aviso}</div>` : ""}
+    </div>`;
+}
+
+function cronoToggle(total) {
+  const num_ = document.getElementById("crono-num"), btn = document.getElementById("crono-btn");
+  if (cronoCorriendo) { clearInterval(cronoId); cronoCorriendo = false; btn.textContent = `▶ Empezar los ${total} s`; num_.textContent = total; return; }
+  cronoSeg = total; cronoCorriendo = true;
+  num_.textContent = cronoSeg; btn.textContent = "■ Parar";
+  cronoId = setInterval(() => {
+    cronoSeg--;
+    num_.textContent = Math.max(0, cronoSeg);
+    if (cronoSeg <= 0) {
+      clearInterval(cronoId); cronoCorriendo = false;
+      btn.textContent = `▶ Otra vez`;
+      document.getElementById("crono-caja").classList.add("fin");
+      flash("¡Tiempo! Apunta tus repeticiones ⏱");
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    }
+  }, 1000);
+}
+function pararCrono() {
+  clearInterval(cronoId); cronoCorriendo = false; cronoId = null;
+}
+
+function guardarPrueba() {
+  const p = PRUEBAS[pruebaAbierta];
+  const v = num(document.getElementById("pr-valor")?.value);
+  if (v === null) { alert("Apunta tu resultado antes de guardar."); return; }
+  if (v < p.min || v > p.max) { alert(`Apunta un valor entre ${dec(p.min)} y ${dec(p.max)}.`); return; }
+  const f = document.getElementById("pr-fecha").value || fmtDate(new Date());
+  pruebas.push({ id: newId("pr"), t: pruebaAbierta, v, f });
+  // Si mide la cintura, aprovechamos para guardar la altura en el perfil
+  const alt = num(document.getElementById("pr-altura")?.value);
+  if (alt && profile && !profile.height) { profile.height = alt; saveProfile(); }
+  guardaSalud();
+  cerrarPrueba();
+  renderSalud();
+  flash("Prueba guardada ✅");
+}
+
+function borrarPrueba(id) {
+  if (!confirm("¿Borrar este resultado?")) return;
+  pruebas = pruebas.filter(p => p.id !== id);
+  guardaSalud();
+  renderSalud();
+}
+
+function cerrarPrueba() {
+  pararCrono();
+  const m = document.getElementById("prueba-modal");
+  if (m) m.classList.remove("show");
+  pruebaAbierta = null;
+}
 
 // ---------------------------------------------------------------
 // Tour de bienvenida: sólo la primera vez, y señalando el sitio real
@@ -3416,6 +4002,7 @@ function clavesDatos() {
     LOG_KEY,       // historial de entrenos
     VIEW_KEY,      // ultima pantalla abierta
     TOUR_KEY,      // si ya viste el tour
+    SALUD_KEY,     // resultados de las pruebas de salud
     THEME_KEY,     // piel clara u oscura
   ];
 }
@@ -3440,6 +4027,7 @@ function abrirReset() {
         <li>Tu rutina de <b>${nSes}</b> ${nSes === 1 ? "sesión" : "sesiones"} y las series que lleves apuntadas</li>
         <li>Tus respuestas del cuestionario${profile && profile.name ? ` (${escapeHtml(profile.name)})` : ""}</li>
         <li>Tus estadísticas, récords y gráficas</li>
+        <li><b>${pruebas.length}</b> ${pruebas.length === 1 ? "resultado" : "resultados"} de las pruebas de salud</li>
         <li>La piel elegida y el tour, que volverá a salir</li>
       </ul>`;
   }
@@ -5475,6 +6063,7 @@ function showView(v) {
   if (v === "home") renderHome();
   else if (v === "historial") renderHistorial();
   else if (v === "stats") renderStats();
+  else if (v === "salud") renderSalud();
   else if (v === "perfil") renderPerfil();
   else if (v === "entreno") { renderAll(); updateFinishBar(); }
   window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
@@ -5520,6 +6109,8 @@ const quitarSplash = () => {
   if (sp) setTimeout(() => sp.classList.add("go"), 420);
 };
 
+cargaSalud();
+
 let startView = profileComplete(profile) ? "home" : "perfil";
 try {
   const saved = localStorage.getItem(VIEW_KEY);
@@ -5546,7 +6137,7 @@ document.getElementById("media-modal")?.addEventListener("click", (e) => {
 // =========================================================
 // Service Worker (PWA) + aviso de actualización
 // =========================================================
-const APP_VERSION = "v20";
+const APP_VERSION = "v21";
 document.getElementById("app-version").textContent =
   `Impulso ${APP_VERSION} · actualiza sola al abrir con conexión`;
 
