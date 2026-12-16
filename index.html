@@ -472,6 +472,12 @@
     border-color: var(--accent);
   }
   .next-session.adjust .ns-weight { color: var(--accent); }
+  .next-session.down {
+    background: var(--danger-soft);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--danger) 15%, transparent), color-mix(in srgb, var(--danger) 5%, transparent));
+    border-color: var(--danger);
+  }
+  .next-session.down .ns-weight { color: var(--danger); }
 
   /* El peso de la próxima vez es para lo que existe la app: que se lea de un vistazo. */
   .next-weight-pill {
@@ -490,6 +496,7 @@
   .next-weight-pill.up { background: var(--accent-2-soft); border-color: var(--accent-2); color: var(--accent-2); }
   .next-weight-pill.hold { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
   .next-weight-pill.adjust { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }
+  .next-weight-pill.down { background: var(--danger-soft); border-color: var(--danger); color: var(--danger-ink); }
   .next-weight-pill.hidden { display: none; }
 
   .summary-card {
@@ -539,6 +546,7 @@
   .summary-row.up .sr-weight { color: var(--accent-2); }
   .summary-row.hold .sr-weight { color: var(--warn); }
   .summary-row.adjust .sr-weight { color: var(--accent); }
+  .summary-row.down .sr-weight { color: var(--danger); }
   .summary-row .sr-weight small {
     display: block;
     font-size: 9px;
@@ -2556,24 +2564,74 @@ function classifySet(ex, r, rir) {
 // Peso de trabajo: el más repetido entre las series registradas.
 // Empate → el más pesado. Resiste tanto la serie floja de entrada
 // como la serie suelta más pesada del final.
-function workingWeight(ex, setStates) {
-  const counts = new Map();
-  for (let i = 0; i < ex.sets; i++) {
-    const w = num(setStates[i]?.w);
-    if (w !== null) counts.set(w, (counts.get(w) || 0) + 1);
-  }
-  let best = null, bestCount = 0;
-  counts.forEach((c, w) => {
-    if (c > bestCount || (c === bestCount && w > best)) { best = w; bestCount = c; }
-  });
-  return best;
-}
+// ---------------------------------------------------------------
+// Que peso recetar para la proxima vez.
+//
+// El error de antes era recetar un peso que solo se habia aguantado
+// con las piernas frescas. Si subes 60-65-70-70 y en la cuarta serie
+// te quedas en 6 repeticiones, 70 no es tu peso para cuatro series:
+// es el peso que tocaste una vez. El peso bueno es el que aguanta
+// hasta la ULTIMA serie, que es la que manda.
+// ---------------------------------------------------------------
 
-function medianOf(arr) {
-  if (!arr.length) return 0;
-  const s = [...arr].sort((a, b) => a - b);
-  const m = Math.floor(s.length / 2);
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+// Por debajo de este % del peso mas alto de la sesion se considera
+// aproximacion: subir en rampa es normal y esas series no dicen nada
+// de lo que aguantas arriba.
+const UMBRAL_RAMPA = 0.90;
+// Cuanto cae el e1RM por cada serie. Se usa solo cuando no hay datos
+// propios suficientes; si los hay, se mide la caida real de la sesion.
+const FATIGA_POR_SERIE = 0.03;
+const FATIGA_MAX = 0.06;
+
+function floorTo(val, step) { return Math.floor(val / step + 1e-9) * step; }
+
+function analizaRendimiento(ex, setStates, targetReps, targetRIR) {
+  const series = [];
+  for (let i = 0; i < ex.sets; i++) {
+    const c = setStates[i] || {};
+    const w = num(c.w), r = num(c.r), rir = num(c.rir);
+    if (w !== null && r !== null && rir !== null && w > 0) {
+      series.push({ i, w, r, rir, e1: e1rm(w, r, rir), cls: classifySet(ex, r, rir) });
+    }
+  }
+  if (!series.length) return null;
+
+  const tope = Math.max(...series.map(x => x.w));
+  let trabajo = series.filter(x => x.w >= tope * UMBRAL_RAMPA);
+  if (!trabajo.length) trabajo = series;
+
+  // Capacidad en la ultima serie de trabajo: el estado mas fatigado
+  // que se ha medido de verdad.
+  const ultima = trabajo[trabajo.length - 1];
+  const fueraDeRango = x =>
+    !(x.r >= ex.repsMin && x.r <= ex.repsMax && x.rir >= ex.rirMin && x.rir <= ex.rirMax);
+  const malas = trabajo.filter(fueraDeRango).length;
+  // Una sola serie mala entre varias buenas puede ser un mal rato, una
+  // interrupcion o un despiste al apuntar. Se suaviza con la anterior en
+  // vez de rehacer el peso entero por un dato suelto. Si fallan varias,
+  // eso ya no es casualidad y se hace caso a la ultima tal cual.
+  const base = (malas === 1 && trabajo.length >= 3)
+    ? (ultima.e1 + trabajo[trabajo.length - 2].e1) / 2
+    : ultima.e1;
+  let caida = 0;
+  if (trabajo.length >= 2 && trabajo[0].e1 > 0) {
+    caida = 1 - Math.pow(ultima.e1 / trabajo[0].e1, 1 / (trabajo.length - 1));
+  }
+  caida = Math.min(Math.max(caida, 0), FATIGA_MAX);
+
+  // Si faltan series por apuntar, se descuenta la fatiga que vendria.
+  const faltan = Math.max(0, ex.sets - trabajo.length);
+  const porSerie = trabajo.length >= 2 ? caida : FATIGA_POR_SERIE;
+  const capFinal = base * Math.pow(1 - porSerie, faltan);
+
+  return {
+    series, trabajo, rampa: series.length - trabajo.length,
+    pesoTrabajo: tope, caida, porSerie, capFinal,
+    completas: trabajo.length >= ex.sets,
+    // Se redondea hacia abajo a proposito: nunca recetar mas de lo que
+    // los numeros respaldan.
+    sostenible: floorTo(weightForTarget(capFinal, targetReps, targetRIR), ex.inc || 2.5),
+  };
 }
 
 function computeExercise(sid, exId) {
@@ -2609,20 +2667,30 @@ function computeExercise(sid, exId) {
       e1.classList.remove("empty");
 
       if (i + 1 < ex.sets) {
-        // Si la serie cayó dentro de la ventana objetivo, mantenemos el peso:
-        // la fatiga ya hará bajar las reps. Sólo recalibramos si se salió.
+        // Si la serie salió dentro de lo pedido (reps Y RIR), se mantiene
+        // el peso: es la doble progresión, se suman repeticiones.
+        // Si se salió, se recalibra descontando la fatiga de la serie que
+        // viene, porque con la siguiente ya vas más cansado.
+        const dentroSerie = r >= ex.repsMin && r <= ex.repsMax &&
+                            rir >= ex.rirMin && rir <= ex.rirMax;
         let rounded, note;
-        if (cls === "on") {
+        if (dentroSerie) {
           rounded = w;
           note = `mantén peso · <b>${ex.repsMin}-${ex.repsMax}</b> reps @ RIR <b>${rirRangeLabel(ex)}</b>`;
         } else {
-          rounded = roundTo(weightForTarget(est, targetReps, targetRIR), useInc);
-          note = `recalibrado a <b>${targetRepsLabel}</b> reps @ RIR <b>${targetRIRLabel}</b>`;
+          rounded = floorTo(weightForTarget(est * (1 - FATIGA_POR_SERIE), targetReps, targetRIR), useInc);
+          note = rir < ex.rirMin
+            ? `ibas apretado · ajustado a <b>${targetRepsLabel}</b> reps @ RIR <b>${targetRIRLabel}</b>`
+            : `recalibrado a <b>${targetRepsLabel}</b> reps @ RIR <b>${targetRIRLabel}</b>`;
         }
         const delta = rounded - w;
         const deltaSign = delta > 0 ? "+" : (delta < 0 ? "" : "±");
-        const statusClass = cls === "on" ? "ok" : (cls === "easy" ? "warn" : "low");
-        const statusLabel = cls === "on" ? "en objetivo" : (cls === "easy" ? "suave" : "duro");
+        // La etiqueta sigue el mismo criterio que el consejo: estar dentro
+        // de la ventana de reps no basta si el RIR se quedó corto.
+        const statusClass = dentroSerie ? "ok" : (cls === "easy" ? "warn" : "low");
+        const statusLabel = dentroSerie ? "en objetivo"
+          : cls === "easy" ? "suave"
+          : (rir < ex.rirMin ? "apretado" : "duro");
         const nextEl = document.getElementById(`sg-${sid}-${exId}-${i+1}`);
         if (nextEl) {
           nextEl.innerHTML = `
@@ -2665,35 +2733,71 @@ function computeExercise(sid, exId) {
     if (pill) { pill.className = "next-weight-pill hidden"; pill.textContent = ""; }
     delete nextSessionMap[sid][exId];
   } else {
-    const working = workingWeight(ex, setStates);
-    const onCount = classes.filter(c => c === "on").length;
-    const mostlyOn = classes.length > 0 && onCount * 2 >= classes.length;
-
+    const an = analizaRendimiento(ex, setStates, targetReps, targetRIR);
     let mode, weight, tRepsLabel, reason;
-    if (allTop && working !== null) {
-      // Doble progresión completada: subes un escalón desde el peso de trabajo
-      mode = "up";
-      weight = roundTo(working + useInc, useInc);
-      tRepsLabel = `${ex.repsMin}-${ex.repsMin+1}`;
-      reason = `Hiciste ${ex.repsMax} reps en las ${ex.sets} series al RIR objetivo. Sube un escalón y vuelve al rango bajo.`;
-    } else if (mostlyOn && working !== null) {
-      // Dentro del rango pero sin completar el tope: consolidar el mismo peso
-      mode = "hold";
-      weight = working;
-      tRepsLabel = `${ex.repsMax}`;
-      reason = `Estás dentro del rango. Repite ${working.toFixed(2)} kg y busca ${ex.repsMax} reps en las ${ex.sets} series antes de subir.`;
-    } else if (e1rms.length) {
-      // Series mayoritariamente fuera de rango: recalibrar con el e1RM mediano
-      mode = "adjust";
-      weight = roundTo(weightForTarget(medianOf(e1rms), targetReps, targetRIR), useInc);
-      tRepsLabel = `${ex.repsMin}-${ex.repsMax}`;
-      const tooLight = classes.filter(c => c === "easy").length >= classes.filter(c => c === "hard").length;
-      reason = tooLight
-        ? "Las series salieron por encima del rango: el peso se queda corto. Recalibrado con tu e1RM mediano."
-        : "No llegaste al rango de reps: el peso se va de largo. Recalibrado con tu e1RM mediano.";
+    if (an) {
+      const working = an.pesoTrabajo;
+      // Dentro de lo pedido = reps en el rango Y RIR en el rango, en
+      // todas las series de trabajo. Es el caso de la doble progresión:
+      // no se toca el peso, se suman repeticiones.
+      const dentro = an.trabajo.every(x =>
+        x.r >= ex.repsMin && x.r <= ex.repsMax && x.rir >= ex.rirMin && x.rir <= ex.rirMax);
+      const todasTope = an.completas && dentro && an.trabajo.every(x => x.r >= ex.repsMax);
+      const margen = useInc * 0.5;
+      const peor = an.trabajo[an.trabajo.length - 1];
+      const nSeries = an.trabajo.length;
+
+      if (todasTope && an.sostenible >= working) {
+        mode = "up";
+        weight = roundTo(working + useInc, useInc);
+        tRepsLabel = `${ex.repsMin}-${ex.repsMin + 1}`;
+        reason = `Completaste las ${ex.sets} series a ${ex.repsMax} reps con el RIR pedido. Sube un escalón y vuelve al rango bajo.`;
+      } else if (dentro) {
+        mode = "hold";
+        weight = working;
+        tRepsLabel = `${ex.repsMax}`;
+        reason = an.completas
+          ? `Las ${nSeries} series cayeron dentro del rango. Repite ${working.toFixed(2)} kg y busca ${ex.repsMax} reps en todas antes de subir.`
+          : `Apuntaste ${nSeries} de ${ex.sets} series y fueron bien. Repite ${working.toFixed(2)} kg y completa las ${ex.sets}.`;
+      } else if (an.sostenible < working - margen) {
+        mode = "down";
+        weight = an.sostenible;
+        tRepsLabel = `${ex.repsMin}-${ex.repsMax}`;
+        const seCayo = peor.r < ex.repsMin;
+        const apreto = peor.rir < ex.rirMin;
+        // Si las reps bajaron de la primera serie de trabajo a la última,
+        // eso es lo que mejor se entiende: dilo con sus números.
+        const bajaron = nSeries >= 2 && peor.r < an.trabajo[0].r;
+        if (seCayo) {
+          reason = `A ${working.toFixed(2)} kg la última serie se quedó en ${peor.r} reps: no aguanta las ${ex.sets}. Con ${weight.toFixed(2)} kg deberías completarlas dentro del rango.`;
+        } else if (bajaron) {
+          reason = `A ${working.toFixed(2)} kg pasaste de ${an.trabajo[0].r} reps a ${peor.r}` +
+                   (apreto ? ` y acabaste a RIR ${peor.rir} en vez de ${rirRangeLabel(ex)}` : "") +
+                   `: ese peso no llega entero a la serie ${ex.sets}. Con ${weight.toFixed(2)} kg sí deberías completarlas.`;
+        } else if (apreto) {
+          reason = `Acabaste a RIR ${peor.rir} cuando tocaba ${rirRangeLabel(ex)}: ibas más apretado de lo pedido. Con ${weight.toFixed(2)} kg llegas al final con margen.`;
+        } else {
+          reason = `${working.toFixed(2)} kg no se sostiene hasta la última serie. Con ${weight.toFixed(2)} kg deberías completar las ${ex.sets}.`;
+        }
+      } else if (an.sostenible > working + margen) {
+        mode = "adjust";
+        weight = an.sostenible;
+        tRepsLabel = `${ex.repsMin}-${ex.repsMax}`;
+        reason = `Te sobraron repeticiones: ${working.toFixed(2)} kg se te queda corto. Aun contando la fatiga de las ${ex.sets} series, te da para ${weight.toFixed(2)} kg.`;
+      } else {
+        mode = "hold";
+        weight = working;
+        tRepsLabel = `${ex.repsMin}-${ex.repsMax}`;
+        reason = `Repite ${working.toFixed(2)} kg y busca completar las ${ex.sets} series dentro del rango.`;
+      }
+      if (an.rampa > 0 && mode !== "hold") {
+        reason += an.rampa === 1
+          ? " (La serie de aproximación no cuenta para esto.)"
+          : ` (Las ${an.rampa} series de aproximación no cuentan para esto.)`;
+      }
     }
     if (mode) {
-      const icon = mode === "up" ? "🔺" : (mode === "hold" ? "⏸" : "🎯");
+      const icon = mode === "up" ? "🔺" : mode === "hold" ? "⏸" : mode === "down" ? "🔻" : "🎯";
       if (ns) {
         ns.className = `next-session ${mode} visible`;
         ns.innerHTML = `
@@ -2732,7 +2836,7 @@ function renderSummary(sid) {
     <div class="summary-row ${rec.mode}">
       <div class="sr-name">${escapeHtml(ex.name)}</div>
       <div class="sr-target">${rec.sets}×${rec.tRepsLabel} @ RIR ${rec.rirLabel}</div>
-      <div class="sr-weight">${rec.weight.toFixed(2)} kg<small>${rec.mode === "up" ? "↑ subir" : rec.mode === "hold" ? "= mantener" : "⟳ ajustar"}</small></div>
+      <div class="sr-weight">${rec.weight.toFixed(2)} kg<small>${rec.mode === "up" ? "↑ subir" : rec.mode === "hold" ? "= mantener" : rec.mode === "down" ? "↓ bajar" : "⟳ ajustar"}</small></div>
     </div>
   `).join("");
 }
@@ -3171,6 +3275,11 @@ const EVIDENCIA = [
 ];
 
 const DECISIONES = [
+  {
+    k: "Cómo se descuenta la fatiga entre series",
+    v: "El peso que se receta tiene que aguantar hasta la última serie, no sólo la primera. Se mide la caída de tu e1RM a lo largo de la sesión y se receta con la capacidad de la última serie de trabajo. Si faltan series por apuntar, se descuenta un 3% de e1RM por serie, con un tope del 6%.",
+    d: "Que el rendimiento cae serie a serie está medido de sobra (Sánchez-Medina y González-Badillo 2011 lo cuantifican con la pérdida de velocidad), y una caída típica del 10-20% de repeticiones por serie equivale más o menos a ese 3% de e1RM en la fórmula de Epley. Pero el 3%, el tope del 6% y el umbral del 90% para separar las series de aproximación son cifras elegidas por el autor: no hay un estudio que fije esos números. Siempre que hay datos tuyos suficientes se usa tu caída real medida, no la de por defecto.",
+  },
   {
     k: "Cómo se combinan dos objetivos",
     v: "El principal se lleva el rango más pesado de los dos elegidos, los aislados el más ligero, y gana el descanso más largo y el volumen más bajo.",
@@ -5437,7 +5546,7 @@ document.getElementById("media-modal")?.addEventListener("click", (e) => {
 // =========================================================
 // Service Worker (PWA) + aviso de actualización
 // =========================================================
-const APP_VERSION = "v19";
+const APP_VERSION = "v20";
 document.getElementById("app-version").textContent =
   `Impulso ${APP_VERSION} · actualiza sola al abrir con conexión`;
 
