@@ -603,6 +603,51 @@
   }
 
   /* Diálogo de pegar rutina */
+  /* ---------- Resumen de salud en Inicio ---------- */
+  .salud-resumen {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 17px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  button.salud-resumen {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    text-align: left;
+    color: var(--text);
+    font-family: inherit;
+    cursor: pointer;
+  }
+  button.salud-resumen:hover { border-color: var(--accent); }
+  .sr-cab { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .sr-ico { font-size: 22px; line-height: 1; }
+  .sr-tit { font-size: 14px; font-weight: 700; }
+  .sr-sub { font-size: 12.5px; color: var(--text); opacity: .72; line-height: 1.5; margin-top: 3px; }
+  .sr-flecha { font-size: 22px; color: var(--text); opacity: .6; }
+  .sr-grande { font-size: 30px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+  .sr-grande b { color: var(--brand-text); }
+  .sr-pie { font-size: 12.5px; color: var(--text); opacity: .75; line-height: 1.5; margin-top: 4px; }
+  .sr-barra { display: flex; gap: 4px; margin: 12px 0; }
+  .sr-seg { flex: 1; height: 7px; border-radius: 4px; display: block; }
+  .sr-seg.alto   { background: var(--accent-2); }
+  .sr-seg.normal { background: var(--accent); }
+  .sr-seg.bajo   { background: var(--warn); }
+  .sr-seg.info   { background: var(--panel-3); }
+  .sr-detalle { display: grid; gap: 5px; }
+  .sr-linea { display: flex; gap: 7px; font-size: 12.5px; line-height: 1.5; color: var(--text); }
+  .sr-linea b { font-weight: 700; }
+  .sr-aviso {
+    margin-top: 10px; font-size: 12px; line-height: 1.5;
+    background: var(--warn-soft); color: var(--warn-ink);
+    border-radius: 9px; padding: 8px 10px;
+  }
+  .sr-btn { margin-top: 12px; width: 100%; }
+
   /* ---------- Pruebas de salud ---------- */
   .pruebas-list { display: grid; gap: 10px; margin-bottom: 14px; }
   .prueba-card {
@@ -1682,6 +1727,8 @@
   <div id="home-today"></div>
 
   <div class="quick-grid" id="home-stats"></div>
+
+  <div id="home-salud"></div>
 
   <div class="section-title">Ir a</div>
   <div class="nav-cards">
@@ -3448,7 +3495,7 @@ const DECISIONES = [
   {
     k: "Cómo se reparten las bandas de las pruebas de salud",
     v: "Las cinco pruebas usan datos normativos publicados por edad y sexo, pero el reparto en tres bandas (Bien / Normal / A mejorar) lo decide la app. En la silla por debajo de 60 años y en las dos de equilibrio, la banda sale de la media y la desviación típica del estudio. En la silla a partir de 60 se usan los percentiles 25 y 75 publicados, que sí vienen en tabla.",
-    d: "Las medias y desviaciones son del trabajo original en cada caso; los cortes no. Tres avisos concretos. Uno: los tramos del test de sentarse y levantarse del suelo son los del estudio de mortalidad de Brito 2014, no percentiles por edad, porque el trabajo de referencia de Araújo 2019 publica sus percentiles en una figura de colores sin tabla numérica, y no me invento las cifras que no puedo leer. Dos: la banda de 20 a 59 años de la prueba de la silla es una sola en el estudio de McKay, así que a los 25 y a los 55 te compara con la misma media. Tres: en equilibrio con ojos cerrados la desviación típica es casi tan grande como la media, así que la lectura orienta poco en una medición suelta; vale mucho más comparar tu propio resultado con el tuyo de hace unos meses.",
+    d: "Las medias y desviaciones son del trabajo original en cada caso; los cortes no. Tres avisos concretos. Uno: los tramos del test de sentarse y levantarse del suelo son los del estudio de mortalidad de Brito 2014, no percentiles por edad, porque el trabajo de referencia de Araújo 2019 publica sus percentiles en una figura de colores sin tabla numérica, y no me invento las cifras que no puedo leer. Dos: la banda de 20 a 59 años de la prueba de la silla es una sola en el estudio de McKay, así que a los 25 y a los 55 te compara con la misma media. Tres: en equilibrio con ojos cerrados la desviación típica es casi tan grande como la media, así que la lectura orienta poco en una medición suelta; vale mucho más comparar tu propio resultado con el tuyo de hace unos meses. Y por eso mismo la app no te da una \"edad de forma\" en un número: para convertir un resultado en una edad hace falta una curva continua por edad, y estos baremos no la tienen por debajo de los 60 años (la prueba de la silla trae una sola banda de 20 a 59, el equilibrio con ojos abiertos se satura en el tope de 45 s, y en mujeres la media de ojos cerrados de 40 a 49 años es más alta que la de 18 a 39). Lo que sí sostienen los datos es la comparación que ves en la pantalla de inicio.",
   },
   {
     k: "Cómo se descuenta la fatiga entre series",
@@ -3729,6 +3776,88 @@ function ultimaPrueba(t) {
 }
 function historialPrueba(t) {
   return pruebas.filter(p => p.t === t).sort((a, b) => a.f < b.f ? 1 : -1);
+}
+
+// ---- resumen de salud en la pantalla de inicio ----
+// A proposito NO se convierte esto en un numero de "edad de forma":
+// los baremos disponibles no dan resolucion para eso por debajo de
+// los 60 anos, y un numero inventado enganaria mas que ayudar. Lo que
+// se dice es lo que los datos sí sostienen: como estas frente a lo
+// tipico de tu edad y tu sexo, prueba por prueba.
+function renderResumenSalud() {
+  const el = document.getElementById("home-salud");
+  if (!el) return;
+  const edad = edadUsuario(), sx = sexoClave();
+
+  if (!edad || !sx) {
+    el.innerHTML = `<button type="button" class="salud-resumen vacio" onclick="showView('salud')">
+      <div class="sr-ico">🩺</div>
+      <div class="sr-mid">
+        <div class="sr-tit">Pruebas de salud</div>
+        <div class="sr-sub">Rellena tu edad y tu sexo en el perfil y podrás ver cómo estás frente a gente como tú.</div>
+      </div>
+      <div class="sr-flecha">›</div>
+    </button>`;
+    return;
+  }
+
+  const hechas = Object.keys(PRUEBAS)
+    .map(id => ({ id, u: ultimaPrueba(id) }))
+    .filter(x => x.u);
+
+  if (!hechas.length) {
+    el.innerHTML = `<button type="button" class="salud-resumen vacio" onclick="showView('salud')">
+      <div class="sr-ico">🩺</div>
+      <div class="sr-mid">
+        <div class="sr-tit">¿Cómo estás para tu edad?</div>
+        <div class="sr-sub">Cinco pruebas caseras, de unos minutos, que te comparan con gente de ${edad} años y de tu mismo sexo.</div>
+      </div>
+      <div class="sr-flecha">›</div>
+    </button>`;
+    return;
+  }
+
+  const val = hechas.map(x => ({
+    id: x.id,
+    u: x.u,
+    v: PRUEBAS[x.id].valora(x.u.v, edad, sx),
+  }));
+  const arriba = val.filter(x => x.v.banda === "alto");
+  const enLinea = val.filter(x => x.v.banda === "normal");
+  const abajo = val.filter(x => x.v.banda === "bajo");
+  const bien = arriba.length + enLinea.length;
+  const quien = sx === "m" ? "una mujer" : "un hombre";
+
+  // ¿Hace mucho de la ultima? El propio consejo de la pantalla es
+  // repetirlas cada 3-6 meses.
+  const masNueva = val.map(x => x.u.f).sort().slice(-1)[0];
+  const dias = Math.floor((new Date() - new Date(masNueva + "T00:00:00")) / 86400000);
+  const caducado = dias >= 180;
+
+  const barra = val.map(x =>
+    `<i class="sr-seg ${x.v.banda}" title="${escapeHtml(PRUEBAS[x.id].nombre)}"></i>`).join("");
+
+  const linea = (lista, icono, txt) => lista.length
+    ? `<div class="sr-linea"><span>${icono}</span><div><b>${lista.length}</b> ${txt}${
+        lista.length <= 2 ? `: ${lista.map(x => PRUEBAS[x.id].nombre.toLowerCase()).join(" y ")}` : ""}</div></div>`
+    : "";
+
+  el.innerHTML = `<div class="salud-resumen">
+    <div class="sr-cab">
+      <span class="sr-ico">🩺</span>
+      <span class="sr-tit">Tu forma frente a tu edad</span>
+    </div>
+    <div class="sr-grande"><b>${bien}</b> de ${val.length}</div>
+    <div class="sr-pie">${val.length === 1 ? "prueba" : "pruebas"} en lo normal o por encima para ${quien} de ${edad} años</div>
+    <div class="sr-barra">${barra}</div>
+    <div class="sr-detalle">
+      ${linea(arriba, "🟢", arriba.length === 1 ? "por encima de lo típico" : "por encima de lo típico")}
+      ${linea(enLinea, "🔵", "en lo típico")}
+      ${linea(abajo, "🟠", abajo.length === 1 ? "por debajo" : "por debajo")}
+    </div>
+    ${caducado ? `<div class="sr-aviso">Hace ${Math.round(dias / 30)} meses de tu última medición. Toca repetirlas.</div>` : ""}
+    <button class="btn-ghost sr-btn" onclick="showView('salud')">Ver mis pruebas →</button>
+  </div>`;
 }
 
 // ---- grafico de evolucion de una prueba ----
@@ -4024,6 +4153,7 @@ function guardarPrueba() {
   guardaSalud();
   cerrarPrueba();
   renderSalud();
+  renderResumenSalud();
   flash("Prueba guardada ✅");
 }
 
@@ -4032,6 +4162,7 @@ function borrarPrueba(id) {
   pruebas = pruebas.filter(p => p.id !== id);
   guardaSalud();
   renderSalud();
+  renderResumenSalud();
 }
 
 function cerrarPrueba() {
@@ -6081,6 +6212,8 @@ function renderHome() {
     ? `<div class="hero-streak">👏 <b>${hechos}</b> ${hechos === 1 ? "entreno guardado" : "entrenos guardados"} · sigue así</div>`
     : `<div class="hero-streak">✨ Tu primer entreno te está esperando</div>`;
 
+  renderResumenSalud();
+
   // ---- tarjeta de hoy ----
   const todayEl = document.getElementById("home-today");
   if (!profileComplete(profile)) {
@@ -6250,7 +6383,7 @@ document.getElementById("media-modal")?.addEventListener("click", (e) => {
 // =========================================================
 // Service Worker (PWA) + aviso de actualización
 // =========================================================
-const APP_VERSION = "v22";
+const APP_VERSION = "v23";
 document.getElementById("app-version").textContent =
   `Impulso ${APP_VERSION} · actualiza sola al abrir con conexión`;
 
